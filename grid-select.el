@@ -655,8 +655,6 @@ within the grid from the center outward."
                               (> posframe 0)) t)
                         (t    grid-select-use-posframe))))
 
-    (message "Fonts are %s %s %s" grid-face current-face empty-face)
-    
     (with-current-buffer (get-buffer-create grid-select-buffer)
       
       (setq-local grid-select-grid-face grid-face)
