@@ -24,10 +24,17 @@
 
 ;;; Commentary:
 
+;; An alternative interface to selection lists. Provides a grid where
+;; the focus originates in the center. The grid is populated from the
+;; center outward in a spiral and can be navigated with arrows and
+;; filtered by typing letters.
+;;
+;; Enter chooses the current value and Escape or C-g quits.
+;; 
 ;; Given a list of items, create a table starting in the center
 ;; and moving outward. Each ring around the the center takes multiple
 ;; passes, such that the represented grid often resembles a diamond.
-;; It will resolve to a grid at each odd square. 3x3, 5x5, 7x7 if
+;; This will resolve to a grid at each odd square. 3x3, 5x5, 7x7 if
 ;; the number of items fits perfectly.
 ;;
 ;; Create a ring in a grid from the list, starting from the center
@@ -74,45 +81,72 @@
 ;; input events. Arrows will move around the grid. Return/Enter chooses
 ;; an item. Esc or C-g exits.
 ;;
-;; Typing any characters will result in the grid being filtered by
-;; \='search-string\=' the table will be re-rendered in the same grid
-;; with fewer items. Typing backspace will shorten the filter-string and
-;; re-render the table with more items.
+;; The default way of filtering is with an accumulated string. The behavior
+;; can be changed with the variable =grid-select-accumulate-filter-string=.
+;;
+;; Each successive letter narrows the choices, but the list is filtered
+;; with a growing string of letters which only matches if the string
+;; created by them exists within the choices.
+;;
+;; The second way, The filter does not accumulate. The first letter narrows
+;; the selection, and another letter will narrow it again. This is a bit
+;; like =orderless=, the letters do not need to be next to each other to
+;; match. It's also a little slow when you know what you want.
+;;
+;; With a list ='(messages items foo bar baz)=, both methods would
+;; narrow the list to ='messages items'= with just the 'e'.
+;;
+;; With accumulation on, then typing an s would narrow it to 'messages'.
+;; With accumulation off,  it would continue to match both.
+;;
+;; In either case, =backspace= results in returning to the previous selection
+;; of choices.
 ;;
 ;; At present the search filters the full list each time, using the full
-;; filter string. so "es" only looks for "es" as in "messages". It might
-;; be better to filter the current short list, by the last character of
-;; the filter string. That would require tracking the intermediate item
-;; lists and popping back to them on backspace.
-;;
-;; It's a behavior that would be more like \='orderless\='. Might have
-;; to try that.
+;; filter string. so "es" only looks for "es" as in "messages".
 ;;
 ;; To use grid-select ensure it is in your load-path and require it.
 ;;
+;; If you prefer buffers to posframe you can turn posframe off with
+;; the variable =grid-select-use-posframe= which defaults to =t=.
+
 ;; (require 'grid-select)
-;;
+
+;; (setq grid-select-use-posframe nil)
+
 ;; Depending on your prefrences, you may wish to set the variable
-;; \=grid-select-accumulate-filter-string\=' to true. This changes the
-;; filtering of the choices to use the entire string typed for each
-;; subsequent filter. The default is false, which searches each
-;; subsequently narrowed list with a single character each time. This is
-;; a little bit more order less in behavior.
+;; 'grid-select-accumulate-filter-string' to nil. This changes the filtering
+;; of the choices to use a single character for each subsequent
+;; filter. The default is t, which searches with a growing filter string.
 ;;
-;; (setq grid-select-accumulate-filter-string t)
+;; (setq grid-select-accumulate-filter-string nil)
 ;;
-;; There are two functions \=grid-select\= and \=select-grid-posframe\='
-;; both take a list, render it as a vtable to allow a selection. The
-;; return value is the item chosen or nil.
+
+;; Grid select has three faces that can be set to whatever you like. There
+;; are settings for them. There are just a few faces supplied that should
+;; work for light and dark themes.
+
+;; You can also pass faces to =grid-select= when you invoke it so it is easy
+;; to create grids that look very different from one another according to use.
+
+;; =grid-select-grid-face= is for all the cells with values. The
+;; =grid-select-current-face= is for the cell where the cursor is and the
+;; =grid-select-empty-face= is for the empty cells. The empty face tends to
+;; work best if it's just the default so that they remain invisible.
 ;;
-;; Posframe does not work in Terminal mode, but if you frequently use
-;; Gui and Terminal modes, you may continue to call grid-select-posframe. If it
-;; detects that Emacs is in terminal mode, it will call the terminal
-;; friendly grid-select function and fore-go trying to use posframe.
+;; (setq grid-select-grid-face <my defface>)
+;; (setq grid-select-current-face <my highlighted face>)
+;; (setq grid-select-empty-face   <my invisible face>)
+;;
+;; Using grid-select.
+;;
+;; (setq my-list '(one two three four five))
 ;;
 ;; (grid-select my-list)
-;; or
-;; (grid-select-posframe my-list)
+;;
+;; You may also wish to change the column width and faces for a specific use.  
+;;
+;; (grid-select my-list 12 'my-grid-face 'my-current-face 'my-empty-face))
 
 ;;; Code:
 
@@ -506,7 +540,7 @@ Propertize according to ROW-NUM and COL-NUM."
   :group 'select-grid)
 
 (defface grid-select-face2
-  '((((background dark)) (:background "dark magenta"
+  '((((background dark)) (:background "#999932325555"
                           :foreground "#77EEEE"
                           :weight extra-bold)) 
     (t                   (:background "MediumAquamarine")))
@@ -608,8 +642,7 @@ Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
 over-ride the default faces. If POSFRAME is given, that will overide the
 setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
 be used. if 0 or less a buffer will be displayed. ITEMS are arranged
-within the grid from the center outward. The COLUMN-WIDTH for the table
-may also be specified."
+within the grid from the center outward."
   (interactive)
   (let (
         (grid-face    (or grid-face grid-select-grid-face))

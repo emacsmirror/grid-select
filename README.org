@@ -26,14 +26,15 @@ are the furthest away.
 ** Two ways of navigating
 
 The obvious choice is that you may use the arrow keys to move around the
-grid and =Enter= to make your selection. =Escape= and =C-g= aborts. You may
-also type characters which will filter the choices creating a smaller
+grid and type =Enter= to make your selection. =Escape= and =C-g= aborts the selection.
+You may also type characters which will filter the choices creating a smaller
 spiral. You may then move and select or type another letter or two to
 bring your choice to the center.
 
 ** Two ways of filtering.
 
-The default way of filtering is with an accumulated string.
+The default way of filtering is with an accumulated string. The behavior
+can be changed with the variable =grid-select-accumulate-filter-string=.
 
 Each successive letter narrows the choices, but the list is filtered
 with a growing string of letters which only matches if the string
@@ -44,8 +45,10 @@ the selection, and another letter will narrow it again. This is a bit
 like =orderless=, the letters do not need to be next to each other to
 match. It's also a little slow when you know what you want.
 
+*** An Example
+
 With a list ='(messages items foo bar baz)=, 
-both methods would narrow the list to ='messages items'= with just the 'e'.
+typing an 'e'. Both methods would narrow the list to ='messages items'=.
 
 With accumulation on, then typing an s would narrow it to 'messages'.
 With accumulation off,  it would continue to match both.
@@ -82,22 +85,21 @@ are settings for them. There are just a few faces supplied that should
 work for light and dark themes.
 
 You can also pass faces to =grid-select= when you invoke it so it is easy
-to create grids that look very different from one another according to use.
+to create grids that look very different from one another according to
+use.
 
-=grid-select-grid-face= is for all the cells with values. The
-=grid-select-current-face= is for the cell where the cursor is and the
-=grid-select-empty-face= is for the empty cells. The empty face tends to
-work best if it's just the default so that it remains invisible. If you
-play with =:height= you will need a face that matches the others or the
-grid becomes not very grid-like.
+ - =grid-select-grid-face= is for all the cells with values. The
+ - =grid-select-current-face= is for the current cell.
+ - =grid-select-empty-face= is for the empty cells.
+   
+The empty face tends to work best if it's just the default so that it
+remains invisible. If you play with =:height= you will need a face that
+matches the others or the grid becomes not very grid-like.
 
 #+begin_src emacs-lisp
-
 (setq grid-select-grid-face <my defface>)
 (setq grid-select-current-face <my highlighted face>)
 (setq grid-select-empty-face   <my invisible face>)
-
-(grid-select mylist)
 #+end_src
 
 You may also wish to change the column width, and faces for a specific use.  
@@ -114,6 +116,7 @@ There is only one function =grid-select=.  It will use either =grid-select-buffe
 =grid-select= takes a list
 
 Optionally it takes the following.
+
   - column-width
   - grid-font
   - current-font
@@ -121,7 +124,7 @@ Optionally it takes the following.
   - posframe
     
  Any can be set or nil. The defaults will be used accordingly. Posframe
- greater than 0 will result in a posframe grid, while 0 or less will
+ greater than 0 will result in a posframe grid while 0 or less will
  give a buffer grid.
 
 *** List Order
@@ -134,10 +137,10 @@ your list.
 
 The variable =grid-select-use-posframe= defaults to true. If you like
 posframe that is all fine, even if you use a TUI every now and then.
-Posframe does not work in Terminal mode but grid-select detects that and
+Posframe does not work in Terminal mode but =grid-select= detects that and
 does the right thing.
 
-=Grid-select= It will call =grid-select-buffer= or =grid-select-posframe= as
+=Grid-select= will call =grid-select-buffer= or =grid-select-posframe= as
 needed or as you wish.
 
 *** Examples
@@ -148,7 +151,6 @@ needed or as you wish.
 (grid-select my-list 12)
 
 (grid-select my-list nil my-grid-face my-current-face nil -1)
-
 #+end_src
 
 ** Font faces.
