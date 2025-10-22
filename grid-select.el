@@ -525,7 +525,7 @@ Propertize according to ROW-NUM and COL-NUM."
   '((((background dark)) (:background "#999932327777"
                           :foreground "#77EEEE"
                           :weight extra-bold
-                          :height 1.3)) ; ~ burgundy / dark magenta
+                          :height 1.4)) ; ~ burgundy / dark magenta
     (t                   (:background "MediumAquamarine")))
   "*Face (Larger) used for cell at current position in Grid-select."
   :group 'select-grid)
@@ -534,7 +534,7 @@ Propertize according to ROW-NUM and COL-NUM."
   '((((background dark)) (:background "#999932327777"
                           :foreground "#77EEEE"
                           :weight extra-bold
-                          :height 1.3)) 
+                          :height 1.4)) 
     (t                   (:background "MediumAquamarine")))
   "*Face (Larger) used for cell at current position in Grid-select."
   :group 'select-grid)
@@ -551,11 +551,11 @@ Propertize according to ROW-NUM and COL-NUM."
   '((default :foreground "blue3")
     (((class color) (min-colors 88) (background light))
      :background "#ddddff"
-     :height 1.1)
+     :height 1.4)
     (((class color) (min-colors 88) (background dark))
      :background "#222244"
      :foreground "#99BBCC"
-     :height 1.3))
+     :height 1.4))
   "Face (Larger) used for cell values in Grid-select."
   :group 'select-grid)
 
@@ -570,9 +570,9 @@ Propertize according to ROW-NUM and COL-NUM."
   :group 'select-grid)
 
 (defface grid-select-default-faceL
-  '((t :inherit default :height 1.3))
+  '((t :inherit default :height 1.4))
   "Face (Larger) for the empty cells in Grid-select."
-  :group 'rrepo-faces)
+  :group 'select-grid)
 
 (defface grid-select-default-face
   '((t :inherit default))
@@ -690,7 +690,7 @@ The COLUMN-WIDTH for the table may also be specified."
     
     (select-frame
      (posframe-show grid-select-buffer
-                    :cursor '(box . 12)
+                    :cursor nil
                     :poshandler 'posframe-poshandler-frame-center)))
   
   (grid-select-move-to-center (length grid-select-current-matrix))
