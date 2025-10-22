@@ -112,8 +112,10 @@ You may also wish to change the column width, and faces for a specific use.
 ** Using grid-select
 
 There is only one function =grid-select=.  It will use either =grid-select-buffer= or
-=grid-select-posframe= according to your settings or what you ask for.
-=grid-select= takes a list
+=grid-select-posframe= according to your settings, what you ask for or if you
+are in a terminal.
+
+=grid-select= takes a list.  That is all it actually needs.
 
 Optionally it takes the following.
 
@@ -131,7 +133,7 @@ Optionally it takes the following.
 
 List order is important, Select grid will start at the center and work
 outward so the most frequently desired items should be at the top of
-your list.
+your list.  The first item will always be at the center under your cursor.
 
 *** Posframe.
 
@@ -167,11 +169,8 @@ everyone has unique vision needs, and I hope the defaults work
 reasonably. I also recognize that everyone has their prefrences and the
 first thing you'll want to do is change font sizes and colors.
 
-A good source for finding face definitions with a variety of color
-combinations is =diredfl.el=. If you've installed it, =C-h v= *diredfl-* pick
-a name and browse to the source =diredfl.el=. All the defface definitions
-will be there. The defface definitions there are made for both dark and
-light backgrounds so should work for anyone.
+For more examples see also my other project [[https://codeberg.org/ZeniesQis/gs-fun.git][gs-fun]]. It's just a small
+set of functions using select-grid for various things.
 
 #+begin_src emacs-lisp
 
@@ -215,13 +214,14 @@ light backgrounds so should work for anyone.
 ** Summary
 
 As it is, grid-select works very nicely and I'm very happy with it.
+I never imagined it would turn out so nice.
 
 I briefly looked at integrating it into consult-multi but that is not
 something I have time to dig into. It would be really cool to select
 buffers with a consult backend.
 
 I did create a small set of functions for selecting perspectives,
-perspective buffers and popper buffers.   Which can be found [[https://codeberg.org/ZeniesQis/perspop-buf.git][here]].
+perspective buffers and popper buffers.   Which can be found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]].
 
 I will happily accept ideas, suggestions and contributions.
 
