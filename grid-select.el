@@ -655,6 +655,10 @@ within the grid from the center outward."
                               (> posframe 0)) t)
                         (t    grid-select-use-posframe))))
 
+    ;; kill it if there is already a buffer.
+    (and (get-buffer grid-select-buffer)
+         (kill-buffer grid-select-buffer))
+
     (with-current-buffer (get-buffer-create grid-select-buffer)
       
       (setq-local grid-select-grid-face grid-face)
