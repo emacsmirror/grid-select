@@ -1,4 +1,4 @@
-;;; grid-select.el --- Select from a grid  -*- lexical-binding:t -*-
+;; grid-select.el --- Select from a grid  -*- lexical-binding:t -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
@@ -495,10 +495,10 @@ The ID is the row number, followed by a list of propertized values."
 (defun grid-select-format-cell-value (value)
   "Center the VALUE in a string according to the column-width."
   (let* ((val (format "%s" value))
-         (v-length (length val))
-         (padding  (/ (- grid-select-current-column-width v-length) 2))
-         (front-pad (make-string (ceiling padding) 32))
-         (back-pad (make-string (floor padding) 32))
+         (length-diff (- grid-select-current-column-width (length val)))
+         (padding  (if (< 0 length-diff) (/ length-diff 2) 0))
+         (front-pad  (make-string (ceiling padding) 32))
+         (back-pad  (make-string (floor padding) 32))
          (v-format (format "%%%ss" grid-select-current-column-width)))
     (format v-format (concat front-pad val back-pad))))
 
@@ -627,7 +627,6 @@ Also carrying forward any fonts that may have been \='setq-local\='."
     (setq-local grid-select-grid-face grid-face)
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
-    
     (tabulated-list-print)
     (grid-select-move-to-center size)))
 
@@ -644,8 +643,7 @@ setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe wi
 be used. if 0 or less a buffer will be displayed. ITEMS are arranged
 within the grid from the center outward."
   (interactive)
-  (let (
-        (grid-face    (or grid-face grid-select-grid-face))
+  (let ((grid-face    (or grid-face grid-select-grid-face))
         (current-face (or current-face grid-select-current-face))
         (empty-face   (or empty-face grid-select-empty-face))
         (column-width (or column-width grid-select-default-col-width))
@@ -654,7 +652,7 @@ within the grid from the center outward."
                         ((and posframe
                               (> posframe 0)) t)
                         (t    grid-select-use-posframe))))
-
+    
     ;; kill it if there is already a buffer.
     (and (get-buffer grid-select-buffer)
          (kill-buffer grid-select-buffer))
@@ -685,9 +683,11 @@ ITEMS are arranged within the grid from the center outward.
 The COLUMN-WIDTH for the table may also be specified."
   
   (erase-buffer)
-  (grid-select-make-table items column-width)
   
   (when (posframe-workable-p)
+    
+    (grid-select-make-table items column-width)
+    
     (select-frame
      (posframe-show grid-select-buffer
                     :cursor '(box . 12)
@@ -831,7 +831,7 @@ when it searches them."
                     mome raths outgrabe))))
     
     (message "grid-select-test : %s"
-             (grid-select items))))
+             (grid-select items 20))))
 
 (defun grid-select-test-posframe (&optional items)
   "A test of grid-select which takes an optional list of ITEMS."
