@@ -1,0 +1,226 @@
+* Grid-select - an item selection interface
+
+grid-select is an alternative to a select list, inspired by Xmonad's Grid-select.
+
+** Easier Selection
+
+ A select list can sometimes be not so friendly, not so easy to read,
+ It can be over to the side, it can show more than I want and less that
+ I want all at the same time. 
+
+Select grid is just a different way of finding the thing you want. It is
+simple and anything you want is just a couple of keysrokes away. You can
+see everything at once, and it is all centered around where your cursor
+is.
+
+** A spiral around the center.
+
+Select grid works by starting at the center with the first item, and
+then going around that center in a spiral filling the grid as it needs.
+If the number of items is a perfect square, you will get a square grid.
+This happens at 9, 25, 49, 81, etc. The grids are always odd, so there is
+always a center where your cursor begins. Most of the time the grid
+resembles a diamond as the last cells to fill in are the corners which
+are the furthest away.
+
+** Two ways of navigating
+
+The obvious choice is that you may use the arrow keys to move around the
+grid and =Enter= to make your selection. =Escape= and =C-g= aborts. You may
+also type characters which will filter the choices creating a smaller
+spiral. You may then move and select or type another letter or two to
+bring your choice to the center.
+
+** Two ways of filtering.
+
+The default way of filtering is with an accumulated string.
+
+Each successive letter narrows the choices, but the list is filtered
+with a growing string of letters which only matches if the string
+created by them exists within the choices.
+
+The second way, The filter does not accumulate. The first letter narrows
+the selection, and another letter will narrow it again. This is a bit
+like =orderless=, the letters do not need to be next to each other to
+match. It's also a little slow when you know what you want.
+
+With a list ='(messages items foo bar baz)=, 
+both methods would narrow the list to ='messages items'= with just the 'e'.
+
+With accumulation on, then typing an s would narrow it to 'messages'.
+With accumulation off,  it would continue to match both.
+
+In either case, =backspace= results in returning to the previous selection
+of choices.
+
+** Setting up grid-select 
+
+To use grid-select ensure it is in your load-path and require it.
+
+If you prefer buffers to posframe you can turn posframe off with
+the variable =grid-select-use-posframe= which defaults to =t=.
+
+#+begin_src emacs-lisp
+(require 'grid-select)
+
+(setq grid-select-use-posframe nil)
+#+end_src
+
+Depending on your prefrences, you may wish to set the variable
+=grid-select-accumulate-filter-string= to nil. This changes the filtering
+of the choices to use a single character for each subsequent
+filter. The default is t, which searches with a growing filter string.
+
+#+begin_src emacs-lisp
+(setq grid-select-accumulate-filter-string nil)
+#+end_src
+
+** Three Faces
+
+Grid select has three faces that can be set to whatever you like. There
+are settings for them. There are just a few faces supplied that should
+work for light and dark themes.
+
+You can also pass faces to =grid-select= when you invoke it so it is easy
+to create grids that look very different from one another according to use.
+
+=grid-select-grid-face= is for all the cells with values. The
+=grid-select-current-face= is for the cell where the cursor is and the
+=grid-select-empty-face= is for the empty cells. The empty face tends to
+work best if it's just the default so that it remains invisible. If you
+play with =:height= you will need a face that matches the others or the
+grid becomes not very grid-like.
+
+#+begin_src emacs-lisp
+
+(setq grid-select-grid-face <my defface>)
+(setq grid-select-current-face <my highlighted face>)
+(setq grid-select-empty-face   <my invisible face>)
+
+(grid-select mylist)
+#+end_src
+
+You may also wish to change the column width, and faces for a specific use.  
+
+#+begin_src emacs-lisp
+     (grid-select my-list 12 'my-grid-face 'my-current-face 'my-empty-face))
+#+end_src
+
+
+** Using grid-select
+
+There is only one function =grid-select=.  It will use either =grid-select-buffer= or
+=grid-select-posframe= according to your settings or what you ask for.
+=grid-select= takes a list
+
+Optionally it takes the following.
+  - column-width
+  - grid-font
+  - current-font
+  - empty-font
+  - posframe
+    
+ Any can be set or nil. The defaults will be used accordingly. Posframe
+ greater than 0 will result in a posframe grid, while 0 or less will
+ give a buffer grid.
+
+*** List Order
+
+List order is important, Select grid will start at the center and work
+outward so the most frequently desired items should be at the top of
+your list.
+
+*** Posframe.
+
+The variable =grid-select-use-posframe= defaults to true. If you like
+posframe that is all fine, even if you use a TUI every now and then.
+Posframe does not work in Terminal mode but grid-select detects that and
+does the right thing.
+
+=Grid-select= It will call =grid-select-buffer= or =grid-select-posframe= as
+needed or as you wish.
+
+*** Examples
+
+#+begin_src emacs-lisp
+(grid-select my-list)
+
+(grid-select my-list 12)
+
+(grid-select my-list nil my-grid-face my-current-face nil -1)
+
+#+end_src
+
+** Font faces.
+
+These three fonts are part of the Grid-select code, They are only
+different from the default fonts in that they increase the size of the
+font. There are essentially two sets of the 3 faces, the default uses
+your default font size. The larger =L= variants use =:height 1.3=.
+
+Use these defface examples as a template to fulfill your own desires. I
+do like having different colored grids for different purposes. I've kept
+the defaults somewhat conservative with good contrast. I know that
+everyone has unique vision needs, and I hope the defaults work
+reasonably. I also recognize that everyone has their prefrences and the
+first thing you'll want to do is change font sizes and colors.
+
+A good source for finding face definitions with a variety of color
+combinations is =diredfl.el=. If you've installed it, =C-h v= *diredfl-* pick
+a name and browse to the source =diredfl.el=. All the defface definitions
+will be there. The defface definitions there are made for both dark and
+light backgrounds so should work for anyone.
+
+#+begin_src emacs-lisp
+
+(setq my-list '(one two three four five six seven
+                    eight nine ten eleven twelve thirteen))
+
+(defface grid-select-face1L
+  '((default :foreground "blue3")
+    (((class color) (min-colors 88) (background light))
+     :background "#ddddff"
+     :height 1.1)
+    (((class color) (min-colors 88) (background dark))
+     :background "#222244"
+     :foreground "#99BBCC"
+     :height 1.3))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'select-grid)
+
+(defface grid-select-face3L
+  '((((background dark)) (:background "#999932327777"
+                          :foreground "#77EEEE"
+                          :weight extra-bold
+                          :height 1.3)) ; ~ burgundy / dark magenta
+    (t                   (:background "MediumAquamarine")))
+  "*Face (Larger) used for cell at current position in Grid-select."
+  :group 'select-grid)
+
+(defface grid-select-default-faceL
+  '((t :inherit default :height 1.3))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'rrepo-faces)
+
+;; column-width is nil to take the default value.
+(grid-select my-list nil
+             grid-select-face1L
+             grid-select-3L
+             grid-select-default-faceL)
+
+#+end_src
+
+** Summary
+
+As it is, grid-select works very nicely and I'm very happy with it.
+
+I briefly looked at integrating it into consult-multi but that is not
+something I have time to dig into. It would be really cool to select
+buffers with a consult backend.
+
+I did create a small set of functions for selecting perspectives,
+perspective buffers and popper buffers.   Which can be found [[https://codeberg.org/ZeniesQis/perspop-buf.git][here]].
+
+I will happily accept ideas, suggestions and contributions.
+
+I hope you enjoy this package as much as I do. 
