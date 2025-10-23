@@ -144,11 +144,32 @@
 ;;
 ;; (grid-select my-list)
 ;;
-;; You may also wish to change the column width and faces for a specific use.  
+;; You may also wish to change the column width and faces for a specific use.
 ;;
 ;; (grid-select my-list 12 'my-grid-face 'my-current-face 'my-empty-face))
 
-;;; Code:
+
+;; A convenience function is select-grid-actions. This is the same as
+;; select-grid except that it takes an alist of item, function pairs.
+;; When the item is selected the function is called.
+
+;; (defun window-actions ()
+;;   "A select grid to split, balance and delete windows.
+;; Uses \='grid-select-actions\=' instead of \='grid-select\='."
+;;   (interactive)
+;;   (let ((action-list '((balance . balance-windows)
+;;                        (split-below . split-window-below)
+;;                        (split-right . split-window-right)
+;;                        (delete . delete-window)
+;;                        (delete-others . delet-other-windows))))
+
+;; (grid-select-actions action-list
+;;           nil
+;;           'grid-select-face1L
+;;           'grid-select-face3L
+;;           'grid-select-default-faceL)))
+;;
+;; ;;; Code:
 
 (require 'vtable)
 (require 'posframe)
@@ -634,6 +655,24 @@ Also carrying forward any fonts that may have been \='setq-local\='."
 ;; The grid-select interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+(defun grid-select-actions (action-list &optional column-width grid-face current-face
+                             empty-face posframe)
+  "A convenience grid select that does actions in an ACTION-LIST.
+Provide an alist of key values in a cons, where the values are functions
+that take no arguments. Select grid will display a grid of the keys.
+When chosen the function associated will be called."
+  
+  (let ((choice (grid-select (map-keys action-list)
+                             column-width
+                             grid-face current-face empty-face
+                             posframe)))
+    (when choice
+      (funcall (cdar
+                (map-filter
+                 #'(lambda (k v)
+                     (if (equal k choice) v))
+                 action-list))))))
+
 (defun grid-select (items &optional column-width grid-face current-face empty-face posframe)
   "Create a buffer and make the grid select menu.
 
@@ -666,7 +705,6 @@ within the grid from the center outward."
       (if use-posframe
           (grid-select-posframe items column-width)
         (grid-select-buffer items column-width)))))
-
 
 (defun grid-select-buffer (items &optional column-width)
   "Create a buffer and make the grid.
