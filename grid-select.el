@@ -1,4 +1,4 @@
-;; grid-select.el --- Select from a grid  -*- lexical-binding:t -*-
+;; grid-select.el --- An alterative UI to select lists   -*- lexical-binding:t -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
