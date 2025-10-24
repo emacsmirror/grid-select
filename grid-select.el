@@ -656,11 +656,11 @@ Also carrying forward any fonts that may have been \='setq-local\='."
 ;; The grid-select interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defun grid-select-actions (item-list &optional action action-list
-                           column-width
-                           grid-face
-                           current-face
-                           empty-face posframe)
+(defun grid-select-actions+ (item-list &optional action action-list
+                            column-width
+                            grid-face
+                            current-face
+                            empty-face posframe)
   
   "A convenience grid select that does actions.
 ACTION is a function to call with choice.
@@ -694,18 +694,16 @@ be used, if 0 or less a buffer will be displayed."
                         (map-filter
                          #'(lambda (k v)
                              (if (equal k choice) v))
-                         action-list))))
-         (aaction (or aaction nil)))
+                         action-list)))))
 
-    (message "aaction is %s " aaction)
     (when choice
       (cond
        (aaction (funcall aaction))
        (action (funcall action choice))
        (t choice)))))
 
-(defun grid-select-action (action-list &optional column-width grid-face current-face
-                            empty-face posframe)
+(defun grid-select-actions (action-list &optional column-width grid-face current-face
+                             empty-face posframe)
   "A convenience grid select that does actions in an ACTION-LIST.
 Provide an alist of key values in a cons, where the values are functions
 that take no arguments. Select grid will display a grid of the keys.
