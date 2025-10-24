@@ -171,8 +171,9 @@
 ;;
 ;; ;;; Code:
 
-(require 'vtable)
+(require 'tabulated-list)
 (require 'posframe)
+(require 'map)
 
 (defvar grid-select-buffer " *select-grid*")
 
@@ -279,7 +280,7 @@ takes multiple passes with transitions at each series of 4."
         (Y (if cons-coord
                (- (car cons-coord))
              0)))
-    ;;(debug)
+
     (cond
      ((not cons-coord) (cons X Y))
      ((and (= X Y 0) ) (cons (+ X 1) 0)) ;; special() for (0 0) Start first ring.
@@ -655,23 +656,70 @@ Also carrying forward any fonts that may have been \='setq-local\='."
 ;; The grid-select interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defun grid-select-actions (action-list &optional column-width grid-face current-face
-                             empty-face posframe)
+(defun grid-select-actions (item-list &optional action action-list
+                           column-width
+                           grid-face
+                           current-face
+                           empty-face posframe)
+  
+  "A convenience grid select that does actions.
+ACTION is a function to call with choice.
+ITEM-LIST is a list of strings to choose from.
+
+ACTION-LIST is an alist of key values in a cons, where the values are functions
+that take no arguments.
+
+The keys in the ACTION-LIST will be appended to the item-list.
+When chosen the function associated with the key will be called.
+If there is no match in the action-list, the ACTION function is called
+with the value of the selection.
+
+ACTION, ITEM-LIST OR ACTION-LIST may be nil.
+
+Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
+over-ride the default faces. If POSFRAME is given, that will overide the
+setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
+be used, if 0 or less a buffer will be displayed."
+  
+  (let* ((item-list (or item-list '()))
+         (action-list (or action-list '()))
+         (all-items (append item-list (map-keys action-list)))
+         (choice (and (< 0 (length all-items))
+                      (grid-select all-items
+                                   column-width
+                                   grid-face current-face empty-face
+                                   posframe)))
+         (aaction (and choice
+                       (cdar
+                        (map-filter
+                         #'(lambda (k v)
+                             (if (equal k choice) v))
+                         action-list))))
+         (aaction (or aaction nil)))
+
+    (message "aaction is %s " aaction)
+    (when choice
+      (cond
+       (aaction (funcall aaction))
+       (action (funcall action choice))
+       (t choice)))))
+
+(defun grid-select-action (action-list &optional column-width grid-face current-face
+                            empty-face posframe)
   "A convenience grid select that does actions in an ACTION-LIST.
 Provide an alist of key values in a cons, where the values are functions
 that take no arguments. Select grid will display a grid of the keys.
-When chosen the function associated will be called."
+When chosen the function associated will be called.
+
+Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
+over-ride the default faces. If POSFRAME is given, that will overide the
+setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
+be used, if 0 or less a buffer will be displayed."
   
-  (let ((choice (grid-select (map-keys action-list)
-                             column-width
-                             grid-face current-face empty-face
-                             posframe)))
-    (when choice
-      (funcall (cdar
-                (map-filter
-                 #'(lambda (k v)
-                     (if (equal k choice) v))
-                 action-list))))))
+  (grid-select-action nil nil action-list
+           column-width
+           grid-face current-face empty-face
+           posframe))
 
 (defun grid-select (items &optional column-width grid-face current-face empty-face posframe)
   "Create a buffer and make the grid select menu.
@@ -679,7 +727,7 @@ When chosen the function associated will be called."
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
 over-ride the default faces. If POSFRAME is given, that will overide the
 setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
-be used. if 0 or less a buffer will be displayed. ITEMS are arranged
+be used, if 0 or less a buffer will be displayed. ITEMS are arranged
 within the grid from the center outward."
   (interactive)
   (let ((grid-face    (or grid-face grid-select-grid-face))
