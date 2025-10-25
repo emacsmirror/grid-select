@@ -676,9 +676,12 @@ within the grid from the center outward."
         (column-width (or column-width grid-select-default-col-width))
         (use-posframe  (cond
                         ((not (display-graphic-p)) nil)
-                        ((and posframe
-                              (> posframe 0)) t)
+                        ((not posframe) grid-select-use-posframe)
+                        ((> 1 posframe) nil)
+                        ((< 0 posframe) t)
                         (t    grid-select-use-posframe))))
+
+    (message "Use posframe is %s" use-posframe)
     
     ;; kill it if there is already a buffer.
     (and (get-buffer grid-select-buffer)
@@ -883,13 +886,21 @@ when it searches them."
     (message "grid-select-test : %s"
              (grid-select items))))
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Display-buffer-alist for the buffer view of grid select.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;; ;; add-to-list
-;; (setq display-buffer-alist
-;;       '(("\\\*grid-select\\\*"
-;;          (display-buffer-at-bottom)
-;;          (dedicated . t)
-;;          (window-height . fit-window-to-buffer))))
+;; I'm sure this needs attention. FIXME!!!
+;;
+;; add to the display-buffer alist so the buffer grid-select will
+;; choose to display at the bottom.
+(add-to-list 'display-buffer-alist
+             '(("\\*grid-select\\*"
+                (display-buffer-at-bottom)
+                (dedicated . t)
+                (window-height . (lambda (win) (fit-window-to-buffer
+                                           win
+                                           (floor (frame-height) 5))) ))))
 
 ;; ("\\*\\(?:Warnings\\|Compile-Log\\|Messages\\)\\*" ;\\|Tex Help\\|TeX errors
 ;;  (display-buffer-at-bottom display-buffer-in-side-window display-buffer-in-direction)
@@ -1161,8 +1172,5 @@ when it searches them."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 
-
 (provide 'grid-select)
 ;;; grid-select.el ends here.
-
-
