@@ -157,59 +157,21 @@ needed or as you wish.
 
 ** Font faces.
 
-These three fonts are part of the Grid-select code, They are only
-different from the default fonts in that they increase the size of the
-font. There are essentially two sets of the 3 faces, the default uses
-your default font size. The larger =L= variants use =:height 1.3=.
+There are several font face sets defined. There are the original two
+defaults plus two warning face sets of different sizes. Plus the faces
+used by =gs-fun= for buffer switching, and two more faces used by
+=pers-topics= for perspective switching and selection of topics or topic
+templates. They work for me, but I'm sure they could be better. The
+default font comes in two sizes, one with the default font height and
+one with a font height of 1.4. The buffer faces are set to a size of
+1.2. The two sizes of warning face sets are used by =gs-fun-kill-buffer=
+and =persp-topics-persp-kill=
 
-Use these defface examples as a template to fulfill your own desires. I
-do like having different colored grids for different purposes. I've kept
-the defaults somewhat conservative with good contrast. I know that
-everyone has unique vision needs, and I hope the defaults work
-reasonably. I also recognize that everyone has their prefrences and the
-first thing you'll want to do is change font sizes and colors.
+All of these are set through their respective variables, so they can be
+changed as you wish. Grid-select also accepts the 3 fonts as optional
+parameters so they can also be changed as you wish.
 
-For more examples see also my other project [[https://codeberg.org/ZeniesQis/gs-fun.git][gs-fun]]. It's just a small
-set of functions using select-grid for various things.
-
-#+begin_src emacs-lisp
-
-(setq my-list '(one two three four five six seven
-                    eight nine ten eleven twelve thirteen))
-
-(defface grid-select-face1L
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.1)
-    (((class color) (min-colors 88) (background dark))
-     :background "#222244"
-     :foreground "#99BBCC"
-     :height 1.3))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-face3L
-  '((((background dark)) (:background "#999932327777"
-                          :foreground "#77EEEE"
-                          :weight extra-bold
-                          :height 1.3)) ; ~ burgundy / dark magenta
-    (t                   (:background "MediumAquamarine")))
-  "*Face (Larger) used for cell at current position in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-default-faceL
-  '((t :inherit default :height 1.3))
-  "Face (Larger) for the empty cells in Grid-select."
-  :group 'rrepo-faces)
-
-;; column-width is nil to take the default value.
-(grid-select my-list nil
-             grid-select-face1L
-             grid-select-3L
-             grid-select-default-faceL)
-
-#+end_src
+I'm sure there will be more font face sets, but this is a start.
 
 ** Grid-select-actions
 
@@ -255,6 +217,12 @@ action chooser at the same time. A great example of this in use is in
 my project [[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] the function =persp-topics-persp-switch+= which
 uses all of these features.
 
+The function =persp-topics-persp-kill= is recursive it will continue to present
+a selection until it is cancelled.  This allows to clean up your perspectives easily.
+
+The function =gs-fun-kill-buffers= works similarly for cleaning up buffers.  Both
+function use a warning face set, which is obviously cautionary.
+
 #+begin_src emacs-lisp
 (defvar persp-topics-persp-switch-action-list
                                   '((Topics! . persp-topics-select-and-go)
@@ -278,13 +246,17 @@ uses all of these features.
                        persp-topics-ps-empty-face))
 
 (defun persp-topics-persp-kill ()
-  "A function to select and kill perspectectives."
+  "A recursive function to select and kill perspectives."
   (interactive)
-  (grid-select-actions+ (persp-names) 'persp-kill nil
-                       persp-topics-ps-column-width
-                       persp-topics-ps-grid-face
-                       persp-topics-ps-current-face
-                       persp-topics-ps-empty-face))
+  (message "Choose perspectives to kill.")
+  (when  (grid-select-actions+ (persp-names) 'persp-kill
+                               nil
+                               persp-topics-ps-column-width
+                               persp-topics-ps-grid-warning-face
+                               persp-topics-ps-current-warning-face
+                               persp-topics-ps-empty-warning-face)
+    (persp-topics-persp-kill)))
+
 #+end_src
 
 
@@ -311,13 +283,13 @@ I've looked at trying to use =Consult= as a backend but the best way for
 that to happen is to integrate grid-select into completing read. I'm not
 sure that will work, as completing read wants more control. I may just
 need to connect to the =Consult= sources and write my own =with-preview=
-type thing that reads a regular buffer instead of the mini-buffer. It
-would be simpler but not so integrated into completing read, =Consult= has
-that very well covered anyway. On verra.
+type thing. It would be simpler but not so integrated into completing read,
+=Consult= has that very well covered anyway. On verra.
 
 I did create a small set of functions for selecting perspectives,
-perspective buffers and popper buffers. Which can be found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]]. My
-[[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project uses grid-select also and is the primary reason
+perspective buffers and popper buffers. GS-fun is a sort of incubator
+project for grid-select and can be  found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]].
+My [[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project uses grid-select also and is the primary reason
 that I wrote Grid-select in the first place.
 
 I will happily accept ideas, suggestions and contributions.
