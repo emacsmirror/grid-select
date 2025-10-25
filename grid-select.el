@@ -970,12 +970,40 @@ when it searches them."
   '((((background dark)) (:inherit error
                           :background "#555532323333"
                           :weight extra-bold
+                          :height 1.2))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-warning-face
+  '( (((class color) (min-colors 88) (background light))
+      :inherit warning
+      :background "#ddddff"
+      :height 1.2)
+     (((class color) (min-colors 88) (background dark))
+      :inherit warning
+      :background "#440000"
+      :height 1.2))
+  "Face used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-warning-face
+  '((t :inherit default :height 1.4))
+  "A cautionary face for the the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;; larger font used by persp-topics-persp-kill
+
+(defface grid-select-current-warning-faceL
+  '((((background dark)) (:inherit error
+                          :background "#555532323333"
+                          :weight extra-bold
                           :height 1.4))
     (t                   (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
-(defface grid-select-warning-face
+(defface grid-select-grid-warning-faceL
   '( (((class color) (min-colors 88) (background light))
       :inherit warning
       :background "#ddddff"
@@ -984,10 +1012,10 @@ when it searches them."
       :inherit warning
       :background "#440000"
       :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
+  "Face used for cell values in Grid-select."
   :group 'grid-select)
 
-(defface grid-select-empty-warning-face
+(defface grid-select-empty-warning-faceL
   '((t :inherit default :height 1.4))
   "A cautionary face for the the empty cells in Grid-select."
   :group 'grid-select)
@@ -999,7 +1027,7 @@ when it searches them."
   '((((background dark)) (:background "#224422"
                           :foreground "goldenrod"
                           :weight extra-bold
-                          :height 1.4))
+                          :height 1.2))
     (t                   (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
@@ -1007,16 +1035,40 @@ when it searches them."
 (defface grid-select-grid-face1
   '( (((class color) (min-colors 88) (background light))
       :background "#ddddff"
-      :height 1.4)
+      :height 1.2)
      (((class color) (min-colors 88) (background dark))
       :background "#112211"
-      :foreground "wheat"   ;;"#99BBAA"
-      :height 1.4))
+      :foreground "wheat"
+      :height 1.2))
   "Face (Larger) used for cell values in Grid-select."
   :group 'grid-select)
 
 (defface grid-select-empty-face1
-  '((t :inherit default :height 1.4))
+  '((t :inherit default :height 1.2))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;; Same faces in the default font size.
+
+(defface grid-select-current-face1-default
+  '((((background dark)) (:background "#224422"
+                          :foreground "goldenrod"
+                          :weight extra-bold))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-face1-default
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff")
+     (((class color) (min-colors 88) (background dark))
+      :background "#112211"
+      :foreground "wheat"))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-face1-default
+  '((t :inherit default))
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
 
