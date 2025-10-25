@@ -165,9 +165,9 @@
 
 ;; (grid-select-actions action-list
 ;;           nil
-;;           'grid-select-face1L
-;;           'grid-select-face3L
-;;           'grid-select-default-faceL)))
+;;           'grid-select-grid-face
+;;           'grid-select-current-face
+;;           'grid-select-empty-faceL)))
 ;;
 ;; ;;; Code:
 
@@ -210,13 +210,13 @@ previous list of choices.")
 (defvar grid-select-table-padding 0
   "The padding for Tabulated-list-padding.")
 
-(defvar grid-select-grid-face 'grid-select-face1
+(defvar grid-select-grid-face 'grid-select-grid-face
   "The face for the populated parts of the grid.")
 
-(defvar grid-select-current-face 'grid-select-face2
+(defvar grid-select-current-face 'grid-select-current-face
   "The face for the current item in the grid.")
 
-(defvar grid-select-empty-face 'grid-select-default-face
+(defvar grid-select-empty-face 'grid-select-empty-face
   "The face for empty cells.")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -543,64 +543,6 @@ Propertize according to ROW-NUM and COL-NUM."
       grid-select-current-face)
      (t grid-select-grid-face))))
 
-(defface grid-select-face3L
-  '((((background dark)) (:background "#999932327777"
-                          :foreground "#77EEEE"
-                          :weight extra-bold
-                          :height 1.4)) ; ~ burgundy / dark magenta
-    (t                   (:background "MediumAquamarine")))
-  "*Face (Larger) used for cell at current position in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-face2L
-  '((((background dark)) (:background "#999932327777"
-                          :foreground "#77EEEE"
-                          :weight extra-bold
-                          :height 1.4)) 
-    (t                   (:background "MediumAquamarine")))
-  "*Face (Larger) used for cell at current position in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-face2
-  '((((background dark)) (:background "#999932325555"
-                          :foreground "#77EEEE"
-                          :weight extra-bold)) 
-    (t                   (:background "MediumAquamarine")))
-  "*Face used for cell at current position in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-face1L
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.4)
-    (((class color) (min-colors 88) (background dark))
-     :background "#222244"
-     :foreground "#99BBCC"
-     :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-face1
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff")
-    (((class color) (min-colors 88) (background dark))
-     :background "#222244"
-     :foreground "#99BBCC"))
-  "Face used for cell values in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-default-faceL
-  '((t :inherit default :height 1.4))
-  "Face (Larger) for the empty cells in Grid-select."
-  :group 'select-grid)
-
-(defface grid-select-default-face
-  '((t :inherit default))
-  "Face for the the empty cells in Grid-select."
-  :group 'select-grid)
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;  Make the table.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -657,10 +599,10 @@ Also carrying forward any fonts that may have been \='setq-local\='."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun grid-select-actions+ (item-list &optional action action-list
-                            column-width
-                            grid-face
-                            current-face
-                            empty-face posframe)
+                                       column-width
+                                       grid-face
+                                       current-face
+                                       empty-face posframe)
   
   "A convenience grid select that does actions.
 ACTION is a function to call with choice.
@@ -699,8 +641,8 @@ be used, if 0 or less a buffer will be displayed."
     (when choice
       (cond
        (aaction (funcall aaction))
-       (action (funcall action choice))
-       (t choice)))))
+       (action (funcall action choice))))
+    choice))
 
 (defun grid-select-actions (action-list &optional column-width grid-face current-face
                              empty-face posframe)
@@ -939,7 +881,7 @@ when it searches them."
                     mome raths outgrabe))))
     
     (message "grid-select-test : %s"
-             (grid-select items nil 'grid-select-face1Wa 'grid-select-face2We'grid-select-default-faceWa nil))))
+             (grid-select items))))
 
 
 ;; ;; add-to-list
@@ -962,6 +904,209 @@ when it searches them."
 ;;                        ;; (no-other-window . t)
 ;;                        ;; (mode-line-format . (:eval (my/helper-window-mode-line-format)))
 ;;                        )))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Faces
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; The default face with height 1.4. Much larger.
+
+(defface grid-select-current-faceL
+  '((((background dark)) (:background "#999932327777"
+                          :foreground "#77EEEE"
+                          :weight extra-bold
+                          :height 1.4)) 
+    (t                   (:background "MediumAquamarine")))
+  "*Face (Larger) used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-faceL
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :background "#222244"
+      :foreground "#99BBCC"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-faceL
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; The default face with default font size.
+
+(defface grid-select-current-face
+  '((((background dark)) (:background "#999932325555"
+                          :foreground "#77EEEE"
+                          :weight extra-bold)) 
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-face
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff")
+     (((class color) (min-colors 88) (background dark))
+      :background "#222244"
+      :foreground "#99BBCC"))
+  "Face used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-face
+  '((t :inherit default))
+  "Face for the the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;; A set of faces for actions which need caution.
+;;;; used by gs-fun-kill-buffers and persp-topics-persp-kill
+
+(defface grid-select-current-warning-face
+  '((((background dark)) (:inherit error
+                          :background "#555532323333"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-warning-face
+  '( (((class color) (min-colors 88) (background light))
+      :inherit warning
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :inherit warning
+      :background "#440000"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-warning-face
+  '((t :inherit default :height 1.4))
+  "A cautionary face for the the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; used by gs-fun for buffer switching
+
+(defface grid-select-current-face1
+  '((((background dark)) (:background "#224422"
+                          :foreground "goldenrod"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-face1
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :background "#112211"
+      :foreground "wheat"   ;;"#99BBAA"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-face1
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; not used by anyone. 
+
+(defface grid-select-current-face2
+  '((((background dark)) (:background "#445566"
+                          :foreground "#CCAA99"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "goldenrod")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'persp-topics)
+
+(defface grid-select-grid-face2
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :background "#332233"
+      :foreground "wheat"   ;;"#99BBAA"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-face2
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'grid-select)
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Used by persp topics and topic templates
+
+(defface grid-select-empty-face3
+  '((t :inherit default :height 1.4))
+  "Face for the the empty cells in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-current-face3
+  '((((background dark)) (:background "#999932327777"
+                          :foreground "#77EEEE"
+                          :weight extra-bold
+                          :height 1.4)) ; ~ burgundy / dark magenta
+    (t                   (:background "MediumAquamarine")))
+  "*Face (Larger) used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-face3
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :background "#222244"
+      :foreground "#99BBCC"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Used by persp-switch
+
+(defface grid-select-current-face4
+  '((((background dark)) (:background "#555532325555"
+                          :foreground "MediumAquamarine"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-grid-face4
+  '( (((class color) (min-colors 88) (background light))
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :background "#331144"
+      :foreground "wheat"   ;;"#99BBAA"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'grid-select)
+
+(defface grid-select-empty-face4
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'grid-select)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 
 
