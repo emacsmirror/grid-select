@@ -999,7 +999,7 @@ when it searches them."
   :group 'grid-select)
 
 (defface grid-select-empty-warning-face
-  '((t :inherit default :height 1.4))
+  '((t :inherit default :height 1.2))
   "A cautionary face for the the empty cells in Grid-select."
   :group 'grid-select)
 
