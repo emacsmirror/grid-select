@@ -681,8 +681,6 @@ within the grid from the center outward."
                         ((< 0 posframe) t)
                         (t    grid-select-use-posframe))))
 
-    (message "Use posframe is %s" use-posframe)
-    
     ;; kill it if there is already a buffer.
     (and (get-buffer grid-select-buffer)
          (kill-buffer grid-select-buffer))
