@@ -140,7 +140,7 @@ The rest is related to behavior or appearance.
  give a buffer grid.
 
 ** List Order
-
+ 
 List order is important, Select grid will start at the center and work
 outward so the most frequently desired items should be at the top of
 your list.  The first item will always be at the center under your cursor.
@@ -153,6 +153,24 @@ the order of the history file.  Additionally, if the =:current-item= is provided
 grid-select will ensure that it is not at the top of the list. The current-item
 might be the return values from =buffer-name= or =persp-curr-name= for instance.
 
+The history functionality is stupid simple. Entries go into the history variable
+as a cons with the history-key and the selected choice. The list is written to
+a =.el= file.  It is continually uniqified and limited in size.  All of which are
+variables which can be set.  The file is saved in \='emacs-user-directory\='.
+In all the use it has had, it has hardly grown. I'm always visiting the same
+places and doing the same things. I think it will take it a long time to grow.
+The next set of projects will grow it a bit more.
+
+Finding the history for a given =history-key= is just a filter on the list.  It
+could be done a few different and probably better ways, but this was super
+simple to get it started.
+
+#+begin_src
+(setq grid-select-history-size 1000)
+
+(setq grid-select-history-file-name "grid-select-history.el")
+#+end_src
+ 
 ** Posframe.
 
 The variable =grid-select-use-posframe= defaults to true. If you like
@@ -163,26 +181,37 @@ does the right thing.
 =Grid-select= will call =grid-select-buffer= or =grid-select-posframe= as
 needed or as you wish.
 
-*** Examples
+** Some simple Examples
+
+Using grid select can be quite simple, here are some basics.
+All of these simply return a value.
 
 #+begin_src emacs-lisp
+(setq my-list
+      '(one two three four five six seven eight nine ten eleven twelve thirteen))
+
+(setq my-file-buffers
+      (thread-last (buffer-list)
+                   (mapcar #'(lambda (buf)
+                               (if (buffer-file-name buf)
+                                   (buffer-name buf))))
+                   (delete nil)))
+      
 (grid-select :items my-list)
 
 ;; change the column width.
-(grid-select :items my-list :column-width 12)
-
-;; change the faces and turn off posframe.
 (grid-select :items my-list
-             :grid-face my-grid-face
-             :current-grid-face my-current-face
-             :empty-face 'my-empty-face
+             :column-width 10)
+
+;; Turn off posframe.
+(grid-select :items my-list
              :posframe -1)
 
-;;; create a buffer selection with recent history order.
-(grid-select :items my-buffer-list
-                     :history-key :buffer
-                     :current-item (buffer-name))
-               
+;;; Create a buffer selection with recent history order.
+(grid-select :items  my-file-buffers
+             :column-width 26
+             :history-key :buffer
+             :current-item (buffer-name))
 #+end_src
 
 ** Font faces.
@@ -192,10 +221,11 @@ defaults plus two warning face sets of different sizes. Plus the faces
 used by =gs-fun= for buffer switching, and two more faces used by
 =pers-topics= for perspective switching and selection of topics or topic
 templates. They work for me, but I'm sure they could be better. The
-default font comes in two sizes, one with the default font height and
+default face comes in two sizes, one with the default font height and
 one with a font height of 1.4. The buffer faces are set to a size of
 1.2. The two sizes of warning face sets are used by =gs-fun-kill-buffer=
-and =persp-topics-persp-kill=
+and =persp-topics-persp-kill=.  The default face is the default font size
+whatever that might be.
 
 All of these are set through their respective variables, so they can be
 changed as you wish. Grid-select also accepts the 3 fonts as optional
@@ -205,19 +235,22 @@ I'm sure there will be more font face sets, but this is a start.
 
 ** Actions
 
-Grid select takes an =:action= function to be called when a choice is made.
+Grid select takes an =:action= function to be called when a choice is
+made.
 
-It also takes an =:action-list= which is an alist of keywords and functions.
+It also takes an =:action-list= which is an alist of keywords and
+functions.
 
-If given =:items=, =:action= and =:action-list=  it will add the action-list keywords
-to the item list after it is ordered by most recent use.  If an item from the
-action list is chosen, it will call that function. If not it will call the =:action=
-function if there is one.
+If given =:items=, =:action= and =:action-list= it will add the action-list
+keywords to the item list after it is ordered by most recent use if a
+="history-key= is provided. If an item from the =:action-list= is chosen, it
+will call that function. If not it will call the =:action= function if
+there is one.
 
 In all cases it returns the choice.
 
-There are multiple examples in [[https://codeberg.org/ZeniesQis/gs-fun.git][my gs-fun package]] and also in
-[[https://codeberg.org/ZeniesQis/persp-topics.git][my persp-topics project.]]
+There are multiple examples of this in [[https://codeberg.org/ZeniesQis/gs-fun.git][my gs-fun package]] and also in
+[[https://codeberg.org/ZeniesQis/persp-topics.git][my persp-topics project.]]  Here is one with just an =:action list=.
 
 #+begin_src emacs-lisp
 (defun gs-fun-windows ()
@@ -242,7 +275,7 @@ The function =persp-topics-persp-kill= is recursive, it will continue to present
 a selections until it is cancelled.  This makes it easy clean up your perspectives.
 
 The function =gs-fun-kill-buffers= works similarly for cleaning up buffers.  Both
-function use a warning face set, which is obviously cautionary.
+functions use a warning face set, which is obviously cautionary.
 
 #+begin_src emacs-lisp
 (defvar persp-topics-persp-switch-action-list
@@ -307,8 +340,7 @@ I've looked at trying to use =Consult= as a backend but the best way for
 that to happen is to integrate grid-select into completing read. I don't think
 that will work, or is necessary. I may just
 need to connect to the =Consult= sources and write my own =with-preview=
-type thing. It would be simpler but not so integrated into completing read.
-=Consult= has that very well covered anyway. On verra.
+type thing.
 
 Through out the development of grid-select I have been developing
 =persp-topics= and =gs-fun=.  Both projects have driven the development
