@@ -286,7 +286,7 @@ functions use a warning face set, which is obviously cautionary.
         The Key values here will be shown along with the active perspective names
         and will call the functions given if chosen.")
 
-(defun persp-topics-persp-switch+ ()
+(defun persp-topics-persp-switch ()
   "The same as persp-switch but with defineable actions.
 By default the actions are Topics, Quick and Kill. This makes it easy to
 select a topic and go, create a new quick topic or kill a perspective
