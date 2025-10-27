@@ -157,6 +157,7 @@
 (require 'tabulated-list)
 (require 'posframe)
 (require 'map)
+(require 'f)
 
 (defvar grid-select-buffer " *select-grid*")
 
@@ -886,6 +887,21 @@ the contents of TEST-LIST."
                       (grid-select-some-intersection-pred x test-list))
                   olist)))
 
+(defun grid-select-format-cons (property)
+  "Format a configuration PROPERTY with quotes or not.
+Name, status, and type are single words and are fine without
+quotes. It's probably only aesthetic but I like pretty data."
+  (format "(%s . \"%s\")"
+          (car property) (cdr property) ))
+
+(defun grid-select-format-setq-list (name cons-list)
+  "Format a setq NAME for a stringified list of things, given by FN."
+  (concat
+   (format
+    "(setq %s \n'(" name)
+   (mapconcat 'grid-select-format-cons cons-list)
+   "\n))\n\n"))
+
 (defun grid-select-persist-history (var-name history file-name size)
   "Persist the buffer history in the \='user-emacs-directory\='.
 Creates an elisp file named FILE-NAME in the \='emacs-user-directory\='
@@ -898,9 +914,8 @@ with the HISTORY set to VAR-NAME."
      
      ";;; Commentary: The save of history for recent list ordering.\n"
      ";;; Code:\n"
-
-     (format "(setq %s '%s)\n" var-name
-             (take size (seq-uniq history)))
+     (grid-select-format-setq-list var-name
+                        (take size (seq-uniq history)))
      
      (format ";;; %s ends here." file-name))))
 
@@ -952,7 +967,8 @@ This will save any action names as well but those
 will never appear in a buffer list, so will always
 fall out when getting the list ordered by most recent."
   (when (and item key) 
-    (setq grid-select-history (append (list (cons key item)) grid-select-history))
+    (setq grid-select-history (append (list (cons key (format "%s" item)))
+                           grid-select-history))
     (grid-select-persist-history
      "grid-select-history"
      grid-select-history
