@@ -80,6 +80,16 @@ filter. The default is t, which searches with a growing filter string.
 (setq grid-select-accumulate-filter-string nil)
 #+end_src
 
+Another setting you may or may not like is *Auto-Select*. It can be turned on by
+default or with a keyword on the grid-select call. This setting is off by default.
+
+When on, and the item select list is filtered down to one not nil item, the item is
+chosen automatically.
+
+#+begin_src emacs-lisp
+(setq grid-select-auto-select nil)
+#+end_src
+
 ** Three Faces
 
 Grid select has three faces that can be set to whatever you like. There
@@ -134,10 +144,18 @@ The rest is related to behavior or appearance.
   - =:current-face=   The face for the current selection.
   - =:empty-face=   The face to use on empty-cells.
   - =:posframe=   Use posframe if > 0,  turn it off if < 1.
+  - =:auto-select=   auto-select if > 0,  turn it off if < 1.
     
- Any can be set or nil. The defaults will be used accordingly. Posframe
+ Any can be set or nil. The defaults will be used accordingly. =:Posframe=
  greater than 0 will result in a posframe grid while 0 or less will
- give a buffer grid.
+ give a buffer grid.  The same rules apply to =:auto-select=
+
+** Auto-Select
+
+Auto-select can be turned on or off by default and on or off with a keyword.
+If it is on, the item list has a length of 1 and that item is not nil,
+the item will be returned as the choice and appropriate actions will
+occur. This eliminates needing to type [Return] to make a selection.
 
 ** List Order
  

@@ -191,6 +191,9 @@ previous list of choices.")
 (defvar grid-select-use-posframe t
   "Use posframe by default or not.")
 
+(defvar grid-select-auto-select nil
+  "Automatically take the choice when only one is left.")
+
 (defvar grid-select-table-padding 0
   "The padding for Tabulated-list-padding.")
 
@@ -569,6 +572,7 @@ Also carrying forward any fonts that may have been \='setq-local\='."
          (grid-face    grid-select-grid-face)
          (current-face grid-select-current-face)
          (empty-face   grid-select-empty-face)
+         (auto-select  grid-select-auto-select)
          (size (length grid-select-grid))
          (column-width (or column-width
                            grid-select-default-col-width))
@@ -587,6 +591,8 @@ Also carrying forward any fonts that may have been \='setq-local\='."
     (setq-local grid-select-grid-face grid-face)
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
+    (setq-local grid-select-empty-face empty-face)
+    (setq-local grid-select-auto-select auto-select)
     
     (tabulated-list-print)
     (grid-select-move-to-center size)))
@@ -601,7 +607,8 @@ Also carrying forward any fonts that may have been \='setq-local\='."
                             empty-face
                             posframe
                             history-key
-                            current-item)
+                            current-item
+                            auto-select)
   
   "grid-select, to create a selection grid.
 An alternative to select lists. Provides a selection list as a grid
@@ -632,7 +639,9 @@ ordering items in recently selected order. If no key is specified no history
 is kept and Items will be given in their original order.
 CURRENT-ITEM is the value of the currently used item in the select-list.
 For buffers that would be the buffer name of the current buffer.
-Or the persp-name of the current perspective for instance."
+Or the persp-name of the current perspective for instance.
+AUTO-SELECT true causes grid-select to automatically select the last item if
+filtering has reduced it to one non-nil item."
   (interactive)
   (let* ((items (or items '()))
          (items (grid-select-recent-list-order items history-key current-item))
@@ -642,7 +651,8 @@ Or the persp-name of the current perspective for instance."
                       (grid-select--grid-select all-items
                                      column-width
                                      grid-face current-face empty-face
-                                     posframe)))
+                                     posframe
+                                     auto-select)))
          (al-action (and choice
                          (cdar
                           (map-filter
@@ -658,53 +668,7 @@ Or the persp-name of the current perspective for instance."
     choice))
 
 
-(defun grid-select-actions+ (item-list &optional action action-list
-                            column-width
-                            grid-face
-                            current-face
-                            empty-face posframe)
-  
-  "A convenience grid select that does actions.
-ACTION is a function to call with choice.
-ITEM-LIST is a list of strings to choose from.
-
-ACTION-LIST is an alist of key values in a cons, where the values are functions
-that take no arguments.
-
-The keys in the ACTION-LIST will be appended to the item-list.
-When chosen the function associated with the key will be called.
-If there is no match in the action-list, the ACTION function is called
-with the value of the selection.
-
-ACTION, ITEM-LIST OR ACTION-LIST may be nil.
-
-Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
-over-ride the default faces. If POSFRAME is given, that will overide the
-setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
-be used, if 0 or less a buffer will be displayed."
-  
-  (let* ((item-list (or item-list '()))
-         (action-list (or action-list '()))
-         (all-items (append item-list (map-keys action-list)))
-         (choice (and (< 0 (length all-items))
-                      (grid-select--grid-select all-items
-                                     column-width
-                                     grid-face current-face empty-face
-                                     posframe)))
-         (aaction (and choice
-                       (cdar
-                        (map-filter
-                         #'(lambda (k v)
-                             (if (equal k choice) v))
-                         action-list)))))
-
-    (when choice
-      (cond
-       (aaction (funcall aaction))
-       (action (funcall action choice))))
-    choice))
-
-(defun grid-select--grid-select (items &optional column-width grid-face current-face empty-face posframe)
+(defun grid-select--grid-select (items &optional column-width grid-face current-face empty-face posframe auto-select)
   "Create a buffer and make the grid select menu.
 
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
@@ -717,12 +681,17 @@ within the grid from the center outward."
         (current-face (or current-face grid-select-current-face))
         (empty-face   (or empty-face grid-select-empty-face))
         (column-width (or column-width grid-select-default-col-width))
-        (use-posframe  (cond
-                        ((not (display-graphic-p)) nil)
-                        ((not posframe) grid-select-use-posframe)
-                        ((> 1 posframe) nil)
-                        ((< 0 posframe) t)
-                        (t    grid-select-use-posframe))))
+        (use-posframe (cond
+                       ((not (display-graphic-p)) nil)
+                       ((not posframe) grid-select-use-posframe)
+                       ((> 1 posframe) nil)
+                       ((< 0 posframe) t)
+                       (t    grid-select-use-posframe)))
+        (auto-select  (cond
+                       ((not auto-select) grid-select-auto-select)
+                       ((> 1 auto-select) nil)
+                       ((< 0 auto-select) t)
+                       (t grid-select-auto-select))))
 
     ;; kill it if there is already a buffer.
     (and (get-buffer grid-select-buffer)
@@ -733,6 +702,7 @@ within the grid from the center outward."
       (setq-local grid-select-grid-face grid-face)
       (setq-local grid-select-current-face current-face)
       (setq-local grid-select-empty-face empty-face)
+      (setq-local grid-select-auto-select auto-select)
       
       (if use-posframe
           (grid-select-posframe items column-width)
@@ -776,83 +746,90 @@ Characters typed append to a FILTER-STRING which causes the table
 to be filtered and re-rendered. Backspace shortens the FILTER-STRING
 and causes a re-render as well. Recurses until a choice is made or
 the grid-select is cancelled."
-  
-  (let* ((event (read-key))
-         (_ (cond
-             ((eq event 'right) (grid-select-next-column))
-             ((eq event 'left) (grid-select-previous-column))
-             ((eq event 'up) (grid-select-previous-row))
-             ((eq event 'down) (grid-select-next-row))))
 
-         (moved (if (or (eq event 'right)
-                        (eq event 'left)
-                        (eq event 'up)
-                        (eq event 'down))
-                    t
-                  nil))
-         
-         (quit  (if (or (equal event 27)  ; Esc, C-g
-                        (equal event 7))
-                    t nil))
-         
-         (choice (if (eq event 13)    ; return
-                     (grid-select-get-current-item)
-                   nil))
+  ;; This is auto select. bypass read-key and emulate a return (13)
+  (let ((last-item-selected (if (and grid-select-auto-select ;; auto-select is on.
+                                     (equal 1 (length items))  ;; There is only one.
+                                     (car items))
+                                t nil))) ;; its not nil.
 
-         ;; add a character to filter by.
-         (new-filter-string (if (and (characterp event)
-                                     (> event 31)
-                                     (< event 127))
-                                (concat filter-string (string event))
-                              filter-string))
-         
-         ;; subtract a character to filter by. pop later...
-         (new-filter-string (if (and (eq event 127)    ; Backspace
-                                     (> (length filter-string) 0))
-                                (substring filter-string 0
-                                           (1- (length filter-string)))
-                              new-filter-string))
-         
-         ;; get the new item list or not.
-         ;; pop the last one if we have a backspace.
-         ;; filter it if we have a new, longer, filter string.
-         (new-items (cond
-                     ((eq event 127)
-                      (if (> (length grid-select-item-list-stack) 0)
-                          (pop grid-select-item-list-stack)
-                        items))
-                     
-                     ((and (> (length new-filter-string) 0)
-                           (> (length new-filter-string)
-                              (length filter-string)))
-                      (grid-select-filter items new-filter-string))
-                     
-                     (t items)))
-         
-         ;; reset the filter string if we aren't accumulating it.
-         (new-filter-string (if grid-select-accumulate-filter-string
-                                new-filter-string
-                              nil)))
-    
-    ;; We have a different list.
-    ;; push the last one if the new one is shorter.
-    ;; re-render with the new list, keeping the grid size.
-    (when (or moved
-              (not (eq items new-items)))
+    (let* ((event (if last-item-selected 13
+                    (read-key)))
+           (_ (cond
+               ((eq event 'right) (grid-select-next-column))
+               ((eq event 'left) (grid-select-previous-column))
+               ((eq event 'up) (grid-select-previous-row))
+               ((eq event 'down) (grid-select-next-row))))
 
-      (when (> (length items) (length new-items))
-        (push items grid-select-item-list-stack))
+           (moved (if (or (eq event 'right)
+                          (eq event 'left)
+                          (eq event 'up)
+                          (eq event 'down))
+                      t
+                    nil))
+           
+           (quit  (if (or (equal event 27)  ; Esc, C-g
+                          (equal event 7))
+                      t nil))
+           
+           (choice (if (eq event 13)
+                       (grid-select-get-current-item) ; return
+                     nil))
 
-      (when (not moved)
-        (grid-select-move-to-center (length grid-select-current-matrix)))
+           ;; add a character to filter by.
+           (new-filter-string (if (and (characterp event)
+                                       (> event 31)
+                                       (< event 127))
+                                  (concat filter-string (string event))
+                                filter-string))
+           
+           ;; subtract a character to filter by. pop later...
+           (new-filter-string (if (and (eq event 127)    ; Backspace
+                                       (> (length filter-string) 0))
+                                  (substring filter-string 0
+                                             (1- (length filter-string)))
+                                new-filter-string))
+           
+           ;; get the new item list or not.
+           ;; pop the last one if we have a backspace.
+           ;; filter it if we have a new, longer, filter string.
+           (new-items (cond
+                       ((eq event 127)
+                        (if (> (length grid-select-item-list-stack) 0)
+                            (pop grid-select-item-list-stack)
+                          items))
+                       
+                       ((and (> (length new-filter-string) 0)
+                             (> (length new-filter-string)
+                                (length filter-string)))
+                        (grid-select-filter items new-filter-string))
+                       
+                       (t items)))
+           
+           ;; reset the filter string if we aren't accumulating it.
+           (new-filter-string (if grid-select-accumulate-filter-string
+                                  new-filter-string
+                                nil)))
+      
+      ;; We have a different list.
+      ;; push the last one if the new one is shorter.
+      ;; re-render with the new list, keeping the grid size.
+      (when (or moved
+                (not (eq items new-items)))
 
-      (grid-select-re-render new-items (length grid-select-current-matrix) t))
-    
-    (if (or choice quit)
-        (progn
-          (kill-buffer)
-          choice)
-      (grid-select-read-keys new-items new-filter-string))))
+        (when (> (length items) (length new-items))
+          (push items grid-select-item-list-stack))
+
+        (when (not moved)
+          (grid-select-move-to-center (length grid-select-current-matrix)))
+
+        (grid-select-re-render new-items (length grid-select-current-matrix) t))
+      
+      (if (or choice quit)
+          (progn
+            (kill-buffer)
+            choice)
+        (grid-select-read-keys new-items new-filter-string)))))
 
 (defun grid-select-filter (item-list filter)
   "Filter a ITEM-LIST using a FILTER string.
