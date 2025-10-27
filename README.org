@@ -1,4 +1,5 @@
-* Grid-select - an item selection interface
+ Grid-select - an item selection interface
+ 
 
 An alternative UI to a select list, inspired by Xmonad's Grid-select.
 

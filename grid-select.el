@@ -112,6 +112,7 @@
 
 ;; (require 'grid-select)
 
+;; set to nil, if you want to turn it off.
 ;; (setq grid-select-use-posframe nil)
 
 ;; Depending on your prefrences, you may wish to set the variable
@@ -121,7 +122,6 @@
 ;;
 ;; (setq grid-select-accumulate-filter-string nil)
 ;;
-
 ;; Grid select has three faces that can be set to whatever you like. There
 ;; are settings for them. There are just a few faces supplied that should
 ;; work for light and dark themes.
@@ -142,34 +142,17 @@
 ;;
 ;; (setq my-list '(one two three four five))
 ;;
-;; (grid-select my-list)
+;; (grid-select :items my-list)
 ;;
 ;; You may also wish to change the column width and faces for a specific use.
 ;;
-;; (grid-select my-list 12 'my-grid-face 'my-current-face 'my-empty-face))
+;; (grid-select :items my-list
+;;              :column-width 12
+;;              :grid-face 'my-grid-face
+;;              :current-face 'my-current-face
+;;              :empty-face 'my-empty-face))
 
-
-;; A convenience function is select-grid-actions. This is the same as
-;; select-grid except that it takes an alist of item, function pairs.
-;; When the item is selected the function is called.
-
-;; (defun window-actions ()
-;;   "A select grid to split, balance and delete windows.
-;; Uses \='grid-select-actions\=' instead of \='grid-select\='."
-;;   (interactive)
-;;   (let ((action-list '((balance . balance-windows)
-;;                        (split-below . split-window-below)
-;;                        (split-right . split-window-right)
-;;                        (delete . delete-window)
-;;                        (delete-others . delet-other-windows))))
-
-;; (grid-select-actions action-list
-;;           nil
-;;           'grid-select-grid-face
-;;           'grid-select-current-face
-;;           'grid-select-empty-faceL)))
-;;
-;; ;;; Code:
+;;; Code:
 
 (require 'tabulated-list)
 (require 'posframe)
@@ -218,6 +201,16 @@ previous list of choices.")
 
 (defvar grid-select-empty-face 'grid-select-empty-face
   "The face for empty cells.")
+
+(defvar grid-select-history-size 1000
+  "The size limit for history.")
+
+(defvar grid-select-history-file-name "grid-select-history.el"
+  "The filename to save the history.")
+
+(defvar grid-select-history '()
+  "The actual list of recent items. Most recent first.")
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Tabulated list mode.
@@ -532,7 +525,9 @@ Propertize according to ROW-NUM and COL-NUM."
    'face (grid-select-get-face row-num col-num value)))
 
 (defun grid-select-get-face (row-num col-num text)
-  "Get the desired face for the ROW-NUM and COL-NUM."
+  "Get the desired face for the ROW-NUM and COL-NUM.
+TEXT is the value being propertized, and is used to
+detect empty cells."
   (let ((current-row (grid-select-current-row))
         (current-col (grid-select-current-col))
         (empty (not (< 0 (length (string-trim (format "%s" text)))))))
@@ -591,18 +586,82 @@ Also carrying forward any fonts that may have been \='setq-local\='."
     (setq-local grid-select-grid-face grid-face)
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
+    
     (tabulated-list-print)
     (grid-select-move-to-center size)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; The grid-select interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(cl-defun grid-select (&key items action action-list
+                            column-width
+                            grid-face
+                            current-face
+                            empty-face
+                            posframe
+                            history-key
+                            current-item)
+  
+  "grid-select, to create a selection grid.
+An alternative to select lists. Provides a selection list as a grid
+and returns the choice.
+
+ITEMS is a list of strings or symbols to choose from.
+ITEMS may be nil, if an ACTION-LIST is provided. If neither
+are provided grid-select does nothing.
+ACTION is a function to call with choice.
+ACTION-LIST is an alist of key values in a cons, where the values are functions
+that take no arguments.
+
+The keys in the ACTION-LIST will be appended to the item-list. This will
+cause them to always be on the outer edges of the grid-select.
+When chosen the function associated with the key will be called.
+If there is no match in the action-list, and there is an ACTION function
+defined, it will be called with the value of the selection. In all cases
+the choice is returned.
+ 
+Use COLUMN-WIDTH if given.
+GRID-FACE, CURRENT-FACE and EMPTY-FACE will
+over-ride the default faces.
+POSFRAME overides the
+setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
+be used, if 0 or less a buffer will be displayed.
+HISTORY KEY is a key to use for values when saving selection history and
+ordering items in recently selected order. If no key is specified no history
+is kept and Items will be given in their original order.
+CURRENT-ITEM is the value of the currently used item in the select-list.
+For buffers that would be the buffer name of the current buffer.
+Or the persp-name of the current perspective for instance."
+  (interactive)
+  (let* ((items (or items '()))
+         (items (grid-select-recent-list-order items history-key current-item))
+         (action-list (or action-list '()))
+         (all-items (append items (map-keys action-list)))
+         (choice (and (< 0 (length all-items))
+                      (grid-select--grid-select all-items
+                                     column-width
+                                     grid-face current-face empty-face
+                                     posframe)))
+         (al-action (and choice
+                         (cdar
+                          (map-filter
+                           #'(lambda (k v)
+                               (if (equal k choice) v))
+                           action-list)))))
+
+    (when choice
+      (grid-select-save-history choice history-key)
+      (cond
+       (al-action (funcall al-action))
+       (action (funcall action choice))))
+    choice))
+
 
 (defun grid-select-actions+ (item-list &optional action action-list
-                                       column-width
-                                       grid-face
-                                       current-face
-                                       empty-face posframe)
+                            column-width
+                            grid-face
+                            current-face
+                            empty-face posframe)
   
   "A convenience grid select that does actions.
 ACTION is a function to call with choice.
@@ -627,10 +686,10 @@ be used, if 0 or less a buffer will be displayed."
          (action-list (or action-list '()))
          (all-items (append item-list (map-keys action-list)))
          (choice (and (< 0 (length all-items))
-                      (grid-select all-items
-                                   column-width
-                                   grid-face current-face empty-face
-                                   posframe)))
+                      (grid-select--grid-select all-items
+                                     column-width
+                                     grid-face current-face empty-face
+                                     posframe)))
          (aaction (and choice
                        (cdar
                         (map-filter
@@ -644,24 +703,7 @@ be used, if 0 or less a buffer will be displayed."
        (action (funcall action choice))))
     choice))
 
-(defun grid-select-actions (action-list &optional column-width grid-face current-face
-                             empty-face posframe)
-  "A convenience grid select that does actions in an ACTION-LIST.
-Provide an alist of key values in a cons, where the values are functions
-that take no arguments. Select grid will display a grid of the keys.
-When chosen the function associated will be called.
-
-Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
-over-ride the default faces. If POSFRAME is given, that will overide the
-setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
-be used, if 0 or less a buffer will be displayed."
-  
-  (grid-select-action nil nil action-list
-           column-width
-           grid-face current-face empty-face
-           posframe))
-
-(defun grid-select (items &optional column-width grid-face current-face empty-face posframe)
+(defun grid-select--grid-select (items &optional column-width grid-face current-face empty-face posframe)
   "Create a buffer and make the grid select menu.
 
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
@@ -825,57 +867,9 @@ when it searches them."
                       item-list))
     item-list))
 
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Item list history, order by most recent.
-;;
-;; This is a macro and a set of helper functions which create two
-;; functions. One that uses the history of past choices to create an
-;; ordered list of items by most recent. Another function that can wrap
-;; around a select-grid in order to save the item selected in the
-;; history. The history is persisted to a file at the same time. There
-;; are three variables that are also created. The history variable, the
-;; hist-size variable, and the hist-file-name. This is all that is
-;; needed to have recent choice ordering in a select grid.
-;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; List History interface
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; This works, but I wonder if there should just be one grid-select history
-;; each thing can have their identifier on load, to get what belongs to them.
-;; A little bit like sources in consult.
-
-;; ; Example.
-;;
-;; ;;Create functions:
-;; persp-topics-save-persp-history and persp-topics-recent-persp-order
-
-;; Create the vars:
-;; persp-topics-persp-hist-size, persp-topics-persp-file-name and
-;; persp-topics-persp-history
-;;
-;; (grid-select-create-history-interface
-;;    "persp-topics"
-;;    "persp"
-;;    "persp-topics-history.el"
-;;    100
-;;    #'(lambda () (persp-name (persp-curr))))
-
-;; Creates three defvars and 2 functions.
-;;
-;; Wrap calls to select grid with (<prefix>-save-<middle>-history ...body )
-;; Wrap the item-list with (<prefix>-recent-<middle>-order item-list)
-;;
-;; The items will be ordered according to history,and the selections will
-;; be saved to history.
-;;
-;;(defmacro grid-select-create-history-interface
-;; (prefix middle-name hist-file hist-size current-item-function))
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Helpers
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 (defun grid-select-some-intersection-pred (value test-list)
   "Find if VALUE is in TEST-LIST return it if so."
   (cl-some #'(lambda (y)
@@ -905,13 +899,13 @@ with the HISTORY set to VAR-NAME."
      ";;; Commentary: The save of history for recent list ordering.\n"
      ";;; Code:\n"
 
-     (format "(setq gs-fun-buffer-history '%s)\n"
+     (format "(setq %s '%s)\n" var-name
              (take size (seq-uniq history)))
      
      (format ";;; %s ends here." file-name))))
 
 (defun grid-select-history-file (file-name)
-  "Return the full path to the buffer history file."
+  "Return the full path to the buffer history FILE-NAME."
   (expand-file-name file-name user-emacs-directory) )
 
 (defun grid-select-load-history (file-name)
@@ -920,17 +914,27 @@ with the HISTORY set to VAR-NAME."
     (when (f-file? file-name)
       (load file-name))))
 
+(defun grid-select-get-history (key)
+  "Retrieve the list of history values for key"
+  (map-values
+   (seq-uniq (map-filter #'(lambda (k _) (equal key k)) grid-select-history))))
+
+(defun grid-select-maybe-move-first-to-last (items test-item)
+  "If TEST-TIME matches the first item in ITEMS move it to the end."
+  (if (and test-item
+           (equal test-item (car items)))
+      (append (cdr items)
+              (list (car items)))
+    items))
+
 (defun grid-select-recent-list-order (item-list history current-item)
   "Order the ITEM-LIST, by HISTORY, most recent first.
 CURRENT-ITEM will be moved to the end of the list if it appears
 at the beginning."
-  (let* ((item-history (seq-uniq history))
+  (let* ((item-history (grid-select-get-history history))
          (full-list (seq-uniq (append item-history item-list)))
          (intersection (grid-select-ordered-intersection full-list item-list))
-         (recent-list (if (equal current-item (car intersection))
-                          (append (cdr intersection)
-                                  (list (car intersection)))
-                        intersection)))
+         (recent-list (grid-select-maybe-move-first-to-last intersection current-item)))
 
     ;;     (message "recent:\n Current buffer: %s\n Full: %s\n
     ;; bufferlist: %s\n int: %s\n final %s\n"
@@ -941,61 +945,22 @@ at the beginning."
 
     recent-list))
 
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; List history and order by most recent.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defmacro grid-select-create-history-interface (prefix middle-name hist-file hist-size
-                                            current-item-function)
-  (let ((hist-size-var-name
-         (intern (format "%s-%s-hist-size" prefix middle-name)))
-        (hist-file-var-name
-         (intern (format "%s-%s-hist-file-name" prefix middle-name)))
-        (hist-file-name (format "%s-%s-history.el" prefix middle-name))
-        (history-var
-         (intern (format "%s-%s-history" prefix middle-name)))
-        (save-history-func-name
-         (intern (format "%s-save-%s-history" prefix middle-name)))
-        (recent-list-order-func-name
-         (intern (format "%s-recent-%s-order" prefix middle-name)))
-        (load-history-func-name (intern (format "%s-%s-history-file" prefix middle-name))))
-    
-    (eval `(defvar ,hist-size-var-name ,hist-size
-             "The size limit for history."))
-    
-    (eval `(defvar ,hist-file-var-name ,hist-file-name
-             "The filename to save the history."))
-    
-    (eval `(defvar ,history-var '()
-             "The actual list of recent items. Most recent first."))     
-    
-    (eval `(defun ,save-history-func-name (item)
-             "Save the NAME to the history variable.
+(defun grid-select-save-history (item key)
+  "Save the item to the history variable.
+The ITEM will will be stored in a cons with it's KEY.
 This will save any action names as well but those
 will never appear in a buffer list, so will always
 fall out when getting the list ordered by most recent."
-             (when item 
-               (setq ,history-var (append (list item) ,history-var))
-               (grid-select-persist-history  ',history-var
-                                  ,history-var
-                                  ,hist-file-var-name
-                                  ,hist-size))
-             item))
-    
-    (eval `(defun ,recent-list-order-func-name (item-list)
-             "Order the ITEM-LIST according to it's history.
-Uses the list of historical choices to create an
-intersection of the of the two lists such that the
-resulting list will reflect the most recently chosen
-items. Compares the first time to the current item,
-such as the current buffer, or perspective. If that
-item is at the begining of the list it will be moved.
-see the function grid-select-recent-list-order."
-             (grid-select-recent-list-order item-list
-                                 ,history-var
-                                 (funcall ,current-item-function))))
+  (when (and item key) 
+    (setq grid-select-history (append (list (cons key item)) grid-select-history))
+    (grid-select-persist-history
+     "grid-select-history"
+     grid-select-history
+     grid-select-history-file-name
+     grid-select-history-size))
+  item)
 
-    (eval `(grid-select-load-history ,hist-file-var-name))))
+(grid-select-load-history grid-select-history-file-name)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;  Testing.
@@ -1033,7 +998,7 @@ see the function grid-select-recent-list-order."
                     mome raths outgrabe))))
     
     (message "grid-select-test : %s"
-             (grid-select items 20))))
+             (grid-select :items items :column-width 20 :posframe 0))))
 
 (defun grid-select-test-posframe (&optional items)
   "A test of grid-select which takes an optional list of ITEMS."
@@ -1045,7 +1010,7 @@ see the function grid-select-recent-list-order."
                     mome raths outgrabe))))
     
     (message "grid-select-test : %s"
-             (grid-select-posframe items))))
+             (grid-select :items items :posframe 1))))
 
 (defun grid-select-test-fonts (&optional items)
   "A test of grid-select which takes an optional list of ITEMS."
@@ -1057,7 +1022,7 @@ see the function grid-select-recent-list-order."
                     mome raths outgrabe))))
     
     (message "grid-select-test : %s"
-             (grid-select items))))
+             (grid-select :items items))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;  Display-buffer-alist for the buffer view of grid select.
