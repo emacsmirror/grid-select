@@ -1265,7 +1265,6 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
 
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Used by persp topics and topic templates
 
@@ -1293,7 +1292,6 @@ fall out when getting the list ordered by most recent."
       :height 1.4))
   "Face (Larger) used for cell values in Grid-select."
   :group 'grid-select)
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; Used by persp-switch

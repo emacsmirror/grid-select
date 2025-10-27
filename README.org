@@ -52,7 +52,8 @@ With a list ='(messages items foo bar baz)=,
 typing an 'e'. Both methods would narrow the list to ='messages items'=.
 
 With accumulation on, then typing an s would narrow it to 'messages'.
-With accumulation off,  it would continue to match both.
+With accumulation off,  it would continue to match both. It can also
+be advantageous.  The choice is yours.
 
 In either case, =backspace= results in returning to the previous selection
 of choices.
@@ -120,19 +121,19 @@ There is only one function =grid-select=.  It will use either =grid-select-buffe
 =grid-select-posframe= according to your settings, what you ask for or if you
 are in a terminal.
 
-=grid-select= takes multiple keywords. At a minimum it needs =:items= or =:action-list=.
+=grid-select= takes multiple keywords. At a minimum it needs =:items= and/or =:action-list=.
 The rest is related to behavior or appearance.
 
   - =:items=    A simple list of strings or symbols
   - =:action=   A function to call with the choice.
   - =:action-list=   An alist of strings or symbols paired with functions.
   - =:history-key=   A keyword to use to categorize history entries.
-  - =:current-item=   The current active item that will be in the list.
+  - =:current-item=   The current active item that will be in the list, ie, buffer-name.
   - =:column-width=   The column width of the table.
   - =:grid-face=   The face for grid values.
   - =:current-face=   The face for the current selection.
   - =:empty-face=   The face to use on empty-cells.
-  - =:posframe=   Use posframe if > 0 turn it off if < 1.
+  - =:posframe=   Use posframe if > 0,  turn it off if < 1.
     
  Any can be set or nil. The defaults will be used accordingly. Posframe
  greater than 0 will result in a posframe grid while 0 or less will
@@ -149,8 +150,8 @@ your list.  The first item will always be at the center under your cursor.
 If a =:history-key= is given, grid select will add entries with that key to
 it's history file.  The lists presented will be reordered in accordance with
 the order of the history file.  Additionally, if the =:current-item= is provided
-grid-select will ensure that it is not at the top of the list. The current-time
-might be =buffer-name= or =persp-curr-name= for instance.
+grid-select will ensure that it is not at the top of the list. The current-item
+might be the return values from =buffer-name= or =persp-curr-name= for instance.
 
 ** Posframe.
 
@@ -238,7 +239,7 @@ Uses \='grid-select-actions\=' instead of grid-select."
 Here are some more examples using items, action and action-list
 
 The function =persp-topics-persp-kill= is recursive, it will continue to present
-a selections until it is cancelled.  This allows to clean up your perspectives easily.
+a selections until it is cancelled.  This makes it easy clean up your perspectives.
 
 The function =gs-fun-kill-buffers= works similarly for cleaning up buffers.  Both
 function use a warning face set, which is obviously cautionary.
@@ -281,8 +282,6 @@ you are done with."
                       :current-face persp-topics-ps-current-warning-face
                       :empty-face persp-topics-ps-empty-warning-face)
     (persp-topics-persp-kill)))
-
-
 #+end_src
 
 
@@ -294,8 +293,9 @@ There is only one function. I hope you like it.
   
 ** Summary
 
-As it is, grid-select works very nicely and I'm very happy with it.
-I never imagined it would turn out so nice.
+As it is, grid-select works very nicely and I'm very happy with it. I
+never imagined it would turn out so nice. It is very similar to Xmonad's
+grid-select, Maybe better with the most recent behaviors added.
 
 If a UI person would like to create a set of font faces for grid select
 That would be truly wonderous. I think that one of the biggest
@@ -304,16 +304,16 @@ continue to experiment and create new ones, but I'm no expert at it, I
 go a little bit by hasard.
 
 I've looked at trying to use =Consult= as a backend but the best way for
-that to happen is to integrate grid-select into completing read. I'm not
-sure that will work, as completing read wants more control. I may just
+that to happen is to integrate grid-select into completing read. I don't think
+that will work, or is necessary. I may just
 need to connect to the =Consult= sources and write my own =with-preview=
-type thing. It would be simpler but not so integrated into completing read,
+type thing. It would be simpler but not so integrated into completing read.
 =Consult= has that very well covered anyway. On verra.
 
 Through out the development of grid-select I have been developing
 =persp-topics= and =gs-fun=.  Both projects have driven the development
 of grid-select further than I could have imagined. Both have evolved
-along side grid select and have some very nice examples of using it.
+along side grid-select and have some very nice examples of using it.
 
 GS-fun is a sort of incubator project for grid-select and can be  found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]].
 My [[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project uses grid-select also and is the primary reason
