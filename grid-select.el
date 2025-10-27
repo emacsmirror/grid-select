@@ -825,6 +825,181 @@ when it searches them."
                       item-list))
     item-list))
 
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Item list history, order by most recent.
+;;
+;; This is a macro and a set of helper functions which create two
+;; functions. One that uses the history of past choices to create an
+;; ordered list of items by most recent. Another function that can wrap
+;; around a select-grid in order to save the item selected in the
+;; history. The history is persisted to a file at the same time. There
+;; are three variables that are also created. The history variable, the
+;; hist-size variable, and the hist-file-name. This is all that is
+;; needed to have recent choice ordering in a select grid.
+;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; List History interface
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; This works, but I wonder if there should just be one grid-select history
+;; each thing can have their identifier on load, to get what belongs to them.
+;; A little bit like sources in consult.
+
+;; ; Example.
+;;
+;; ;;Create functions:
+;; persp-topics-save-persp-history and persp-topics-recent-persp-order
+
+;; Create the vars:
+;; persp-topics-persp-hist-size, persp-topics-persp-file-name and
+;; persp-topics-persp-history
+;;
+;; (grid-select-create-history-interface
+;;    "persp-topics"
+;;    "persp"
+;;    "persp-topics-history.el"
+;;    100
+;;    #'(lambda () (persp-name (persp-curr))))
+
+;; Creates three defvars and 2 functions.
+;;
+;; Wrap calls to select grid with (<prefix>-save-<middle>-history ...body )
+;; Wrap the item-list with (<prefix>-recent-<middle>-order item-list)
+;;
+;; The items will be ordered according to history,and the selections will
+;; be saved to history.
+;;
+;;(defmacro grid-select-create-history-interface
+;; (prefix middle-name hist-file hist-size current-item-function))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Helpers
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun grid-select-some-intersection-pred (value test-list)
+  "Find if VALUE is in TEST-LIST return it if so."
+  (cl-some #'(lambda (y)
+               (when (equal y value)
+                 y))
+           test-list))
+
+(defun grid-select-ordered-intersection (olist test-list)
+  "Return a list that is the intersection of the two lists.
+Returns the same order as the OLIST. Tests each entry of OLIST against
+the contents of TEST-LIST."
+  (delete nil
+          (mapcar #'(lambda (x)
+                      (grid-select-some-intersection-pred x test-list))
+                  olist)))
+
+(defun grid-select-persist-history (var-name history file-name size)
+  "Persist the buffer history in the \='user-emacs-directory\='.
+Creates an elisp file named FILE-NAME in the \='emacs-user-directory\='
+with the HISTORY set to VAR-NAME."
+  (with-temp-file (grid-select-history-file file-name)
+    (insert
+     (format
+      ";;; %s --- The list-history  -*- lexical-binding:t -*-\n"
+      file-name)
+     
+     ";;; Commentary: The save of history for recent list ordering.\n"
+     ";;; Code:\n"
+
+     (format "(setq gs-fun-buffer-history '%s)\n"
+             (take size (seq-uniq history)))
+     
+     (format ";;; %s ends here." file-name))))
+
+(defun grid-select-history-file (file-name)
+  "Return the full path to the buffer history file."
+  (expand-file-name file-name user-emacs-directory) )
+
+(defun grid-select-load-history (file-name)
+  "Load the history in FILE-NAME if it exists."
+  (let ((file-name (grid-select-history-file file-name)))
+    (when (f-file? file-name)
+      (load file-name))))
+
+(defun grid-select-recent-list-order (item-list history current-item)
+  "Order the ITEM-LIST, by HISTORY, most recent first.
+CURRENT-ITEM will be moved to the end of the list if it appears
+at the beginning."
+  (let* ((item-history (seq-uniq history))
+         (full-list (seq-uniq (append item-history item-list)))
+         (intersection (grid-select-ordered-intersection full-list item-list))
+         (recent-list (if (equal current-item (car intersection))
+                          (append (cdr intersection)
+                                  (list (car intersection)))
+                        intersection)))
+
+    ;;     (message "recent:\n Current buffer: %s\n Full: %s\n
+    ;; bufferlist: %s\n int: %s\n final %s\n"
+    ;;              (buffer-name)
+    ;;              full-list buffer-list
+    ;;              intersection
+    ;;              recent-list)
+
+    recent-list))
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; List history and order by most recent.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defmacro grid-select-create-history-interface (prefix middle-name hist-file hist-size
+                                            current-item-function)
+  (let ((hist-size-var-name
+         (intern (format "%s-%s-hist-size" prefix middle-name)))
+        (hist-file-var-name
+         (intern (format "%s-%s-hist-file-name" prefix middle-name)))
+        (hist-file-name (format "%s-%s-history.el" prefix middle-name))
+        (history-var
+         (intern (format "%s-%s-history" prefix middle-name)))
+        (save-history-func-name
+         (intern (format "%s-save-%s-history" prefix middle-name)))
+        (recent-list-order-func-name
+         (intern (format "%s-recent-%s-order" prefix middle-name)))
+        (load-history-func-name (intern (format "%s-%s-history-file" prefix middle-name))))
+    
+    (eval `(defvar ,hist-size-var-name ,hist-size
+             "The size limit for history."))
+    
+    (eval `(defvar ,hist-file-var-name ,hist-file-name
+             "The filename to save the history."))
+    
+    (eval `(defvar ,history-var '()
+             "The actual list of recent items. Most recent first."))     
+    
+    (eval `(defun ,save-history-func-name (item)
+             "Save the NAME to the history variable.
+This will save any action names as well but those
+will never appear in a buffer list, so will always
+fall out when getting the list ordered by most recent."
+             (when item 
+               (setq ,history-var (append (list item) ,history-var))
+               (grid-select-persist-history  ',history-var
+                                  ,history-var
+                                  ,hist-file-var-name
+                                  ,hist-size))
+             item))
+    
+    (eval `(defun ,recent-list-order-func-name (item-list)
+             "Order the ITEM-LIST according to it's history.
+Uses the list of historical choices to create an
+intersection of the of the two lists such that the
+resulting list will reflect the most recently chosen
+items. Compares the first time to the current item,
+such as the current buffer, or perspective. If that
+item is at the begining of the list it will be moved.
+see the function grid-select-recent-list-order."
+             (grid-select-recent-list-order item-list
+                                 ,history-var
+                                 (funcall ,current-item-function))))
+
+    (eval `(grid-select-load-history ,hist-file-var-name))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Testing.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; (setq item-list1 '(one))
 ;; (setq item-list2 '(one two))
 ;; (setq item-list3 '(one two three four five))
