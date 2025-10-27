@@ -106,7 +106,11 @@ matches the others or the grid becomes not very grid-like.
 You may also wish to change the column width, and faces for a specific use.  
 
 #+begin_src emacs-lisp
-     (grid-select my-list 12 'my-grid-face 'my-current-face 'my-empty-face))
+     (grid-select :items my-list
+                  :column-width 12
+                  :grid-face 'my-grid-face
+                  :current-face 'my-current-face
+                  :empty-face 'my-empty-face))
 #+end_src
 
 
@@ -116,27 +120,39 @@ There is only one function =grid-select=.  It will use either =grid-select-buffe
 =grid-select-posframe= according to your settings, what you ask for or if you
 are in a terminal.
 
-=grid-select= takes a list.  That is all it actually needs.
+=grid-select= takes multiple keywords. At a minimum it needs =:items= or =:action-list=.
+The rest is related to behavior or appearance.
 
-Optionally it takes the following.
-
-  - column-width
-  - grid-font
-  - current-font
-  - empty-font
-  - posframe
+  - =:items=    A simple list of strings or symbols
+  - =:action=   A function to call with the choice.
+  - =:action-list=   An alist of strings or symbols paired with functions.
+  - =:history-key=   A keyword to use to categorize history entries.
+  - =:current-item=   The current active item that will be in the list.
+  - =:column-width=   The column width of the table.
+  - =:grid-face=   The face for grid values.
+  - =:current-face=   The face for the current selection.
+  - =:empty-face=   The face to use on empty-cells.
+  - =:posframe=   Use posframe if > 0 turn it off if < 1.
     
  Any can be set or nil. The defaults will be used accordingly. Posframe
  greater than 0 will result in a posframe grid while 0 or less will
  give a buffer grid.
 
-*** List Order
+** List Order
 
 List order is important, Select grid will start at the center and work
 outward so the most frequently desired items should be at the top of
 your list.  The first item will always be at the center under your cursor.
 
-*** Posframe.
+*** Recent History Order
+
+If a =:history-key= is given, grid select will add entries with that key to
+it's history file.  The lists presented will be reordered in accordance with
+the order of the history file.  Additionally, if the =:current-item= is provided
+grid-select will ensure that it is not at the top of the list. The current-time
+might be =buffer-name= or =persp-curr-name= for instance.
+
+** Posframe.
 
 The variable =grid-select-use-posframe= defaults to true. If you like
 posframe that is all fine, even if you use a TUI every now and then.
@@ -149,11 +165,23 @@ needed or as you wish.
 *** Examples
 
 #+begin_src emacs-lisp
-(grid-select my-list)
+(grid-select :items my-list)
 
-(grid-select my-list 12)
+;; change the column width.
+(grid-select :items my-list :column-width 12)
 
-(grid-select my-list nil my-grid-face my-current-face nil -1)
+;; change the faces and turn off posframe.
+(grid-select :items my-list
+             :grid-face my-grid-face
+             :current-grid-face my-current-face
+             :empty-face 'my-empty-face
+             :posframe -1)
+
+;;; create a buffer selection with recent history order.
+(grid-select :items my-buffer-list
+                     :history-key :buffer
+                     :current-item (buffer-name))
+               
 #+end_src
 
 ** Font faces.
@@ -174,52 +202,43 @@ parameters so they can also be changed as you wish.
 
 I'm sure there will be more font face sets, but this is a start.
 
-** Grid-select-actions
+** Actions
 
-There are two convenience functions for doing actions called =grid-select-actions=
-and =grid-select-actions+=.
+Grid select takes an =:action= function to be called when a choice is made.
 
-Grid-select-actions is just like =grid-select= except that it takes an alist of key value pairs
-where the value is a function. When a key is selected the associated function
-is called. Here is an example from [[https://codeberg.org/ZeniesQis/gs-fun.git][my gs-fun package]].
+It also takes an =:action-list= which is an alist of keywords and functions.
+
+If given =:items=, =:action= and =:action-list=  it will add the action-list keywords
+to the item list after it is ordered by most recent use.  If an item from the
+action list is chosen, it will call that function. If not it will call the =:action=
+function if there is one.
+
+In all cases it returns the choice.
+
+There are multiple examples in [[https://codeberg.org/ZeniesQis/gs-fun.git][my gs-fun package]] and also in
+[[https://codeberg.org/ZeniesQis/persp-topics.git][my persp-topics project.]]
 
 #+begin_src emacs-lisp
-(defun gs-fun-window-actions ()
+(defun gs-fun-windows ()
   "A grid-select to split, balance and delete windows.
 Uses \='grid-select-actions\=' instead of grid-select."
   (interactive)
-  (let ((action-list
-         '((balance . balance-windows)
-           (split-right . split-window-right)
-           (split-below . split-window-below)
-           (delete-others . delete-other-windows)
-           (delete . delete-window))))
+  (let ((action-list '((balance . balance-windows)
+                       (split-right . split-window-right)
+                       (split-below . split-window-below)
+                       (delete-others . delete-other-windows)
+                       (delete . delete-window))))
     
-    (grid-select-actions action-list
-                         nil
-                         'grid-select-face1L
-                         'grid-select-face3L
-                         'grid-select-default-faceL)))
+    (grid-select :action-list action-list
+                 :grid-face 'grid-select-grid-faceL
+                 :current-face 'grid-select-current-faceL
+                 :empty-face'grid-select-empty-faceL)))
 #+end_src
 
-=Grid-select-actions+= has the same functionality as =grid-select-actions=
-But also takes an item list and an action function. It will append any
-keys in the action list to the item-list and present a selection grid.
-If an item from the actions-list is selected the corresponding function
-is called. if choice from the item-list is selected the action
-function is called with the choice as a parameter.
+Here are some more examples using items, action and action-list
 
-If the action function is nil, the choice is simply returned. If one or
-the other lists is nil, nothing bad will happen. It simply behaves like
-the less complicated =grid-select-actions= and =grid-select= functions.
-
-This allows for a grid select that is both a selection chooser, and an
-action chooser at the same time. A great example of this in use is in
-my project [[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] the function =persp-topics-persp-switch+= which
-uses all of these features.
-
-The function =persp-topics-persp-kill= is recursive it will continue to present
-a selection until it is cancelled.  This allows to clean up your perspectives easily.
+The function =persp-topics-persp-kill= is recursive, it will continue to present
+a selections until it is cancelled.  This allows to clean up your perspectives easily.
 
 The function =gs-fun-kill-buffers= works similarly for cleaning up buffers.  Both
 function use a warning face set, which is obviously cautionary.
@@ -235,40 +254,44 @@ function use a warning face set, which is obviously cautionary.
 
 (defun persp-topics-persp-switch+ ()
   "The same as persp-switch but with defineable actions.
-        By default the actions are Topics, Quick and Kill. This makes it easy to
-        select a topic and go, create a new quick topic or kill a perspective
-        that you are done with."
+By default the actions are Topics, Quick and Kill. This makes it easy to
+select a topic and go, create a new quick topic or kill a perspective
+you are done with."
   (interactive)
-  (grid-select-actions+ (persp-names) 'persp-switch
-                       persp-topics-persp-switch-action-list
-                       persp-topics-ps-column-width
-                       persp-topics-ps-grid-face
-                       persp-topics-ps-current-face
-                       persp-topics-ps-empty-face))
+  (message "Switch Perspectives.")
+  (grid-select :items  (persp-names)
+               :action 'persp-switch
+               :action-list persp-topics-persp-switch-action-list
+               :column-width persp-topics-ps-column-width
+               :history-key :persp
+               :current-item (persp-current-name)
+               :grid-face persp-topics-ps-grid-face
+               :current-face persp-topics-ps-current-face
+               :empty-face persp-topics-ps-empty-face))
+
 
 (defun persp-topics-persp-kill ()
   "A recursive function to select and kill perspectives."
   (interactive)
-  (message "Choose perspectives to kill.")
-  (when  (grid-select-actions+ (persp-names) 'persp-kill
-                               nil
-                               persp-topics-ps-column-width
-                               persp-topics-ps-grid-warning-face
-                               persp-topics-ps-current-warning-face
-                               persp-topics-ps-empty-warning-face)
+  (message "Kill perspectives.")
+  (when  (grid-select :items (persp-names)
+                      :action 'persp-kill
+                      :column-width persp-topics-ps-column-width
+                      :grid-face persp-topics-ps-grid-warning-face
+                      :current-face persp-topics-ps-current-warning-face
+                      :empty-face persp-topics-ps-empty-warning-face)
     (persp-topics-persp-kill)))
+
 
 #+end_src
 
 
 ** Functions to use.
 
-There are now a few variants of grid-select.
+There is only one function. I hope you like it.
 
 - =grid-select=
-- =grid-select-actions=
-- =grid-select-actions+=
-
+  
 ** Summary
 
 As it is, grid-select works very nicely and I'm very happy with it.
@@ -287,9 +310,12 @@ need to connect to the =Consult= sources and write my own =with-preview=
 type thing. It would be simpler but not so integrated into completing read,
 =Consult= has that very well covered anyway. On verra.
 
-I did create a small set of functions for selecting perspectives,
-perspective buffers and popper buffers. GS-fun is a sort of incubator
-project for grid-select and can be  found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]].
+Through out the development of grid-select I have been developing
+=persp-topics= and =gs-fun=.  Both projects have driven the development
+of grid-select further than I could have imagined. Both have evolved
+along side grid select and have some very nice examples of using it.
+
+GS-fun is a sort of incubator project for grid-select and can be  found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]].
 My [[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project uses grid-select also and is the primary reason
 that I wrote Grid-select in the first place.
 
