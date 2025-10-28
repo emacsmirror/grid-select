@@ -68,7 +68,7 @@ of choices.
 ** Auto-Select
 
 Auto-select can be turned on or off by default and on or off with a keyword.
-If it is on, if the item list has a length of 1 and that item is not nil,
+If it is on, Then, if the item list has a length of 1 and that item is not nil,
 the item will be returned as the choice and appropriate actions will
 occur. This eliminates needing to type [Return] to make a selection.
 
@@ -83,6 +83,7 @@ the variable =grid-select-use-posframe= which defaults to =t=.
 (require 'grid-select)
 
 (setq grid-select-use-posframe nil)
+
 #+end_src
 
 Depending on your prefrences, you may wish to set the variable
