@@ -699,6 +699,8 @@ within the grid from the center outward."
 
     (with-current-buffer (get-buffer-create grid-select-buffer)
       
+      (erase-buffer)
+      
       (setq-local grid-select-grid-face grid-face)
       (setq-local grid-select-current-face current-face)
       (setq-local grid-select-empty-face empty-face)
@@ -721,20 +723,26 @@ The COLUMN-WIDTH for the table may also be specified."
   "Create a buffer and make the grid in a posframe.
 ITEMS are arranged within the grid from the center outward.
 The COLUMN-WIDTH for the table may also be specified."
-  
-  (erase-buffer)
-  
+
   (when (posframe-workable-p)
     
     (grid-select-make-table items column-width)
-    
+
+    ;; refresh the frame every .025 seconds.
+    ;; Recursive calls to select-grid were too fast
+    ;; The frame would sometimes be two narrow and cause wrapping
+    ;; It was very ugly.
     (select-frame
      (posframe-show grid-select-buffer
+                    :refresh .025
                     :cursor nil
                     :poshandler 'posframe-poshandler-frame-center)))
   
   (grid-select-move-to-center (length grid-select-current-matrix))
-  (grid-select-read-keys items))
+  (grid-select-read-keys items)
+
+  
+  )
 
 (defun grid-select-read-keys (items &optional filter-string)
   "Read keyboard events and do the right things.
