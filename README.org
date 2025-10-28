@@ -26,11 +26,18 @@ are the furthest away.
 
 ** Two ways of navigating
 
+The goal is to navigate to your choice as quickly and easily as possible.
 The obvious choice is that you may use the arrow keys to move around the
 grid and type =Enter= to make your selection. =Escape= and =C-g= aborts the selection.
 You may also type characters which will filter the choices creating a smaller
 spiral. You may then move and select or type another letter or two to
 bring your choice to the center.
+
+** Recent order
+
+Any grid-select can have items ordered by recent selection. This causes
+the things you want always be close to the center. It is easy to turn on
+and off. Some grids are better if the order doesn't change.
 
 ** Two ways of filtering.
 
@@ -57,6 +64,13 @@ be advantageous.  The choice is yours.
 
 In either case, =backspace= results in returning to the previous selection
 of choices.
+
+** Auto-Select
+
+Auto-select can be turned on or off by default and on or off with a keyword.
+If it is on, if the item list has a length of 1 and that item is not nil,
+the item will be returned as the choice and appropriate actions will
+occur. This eliminates needing to type [Return] to make a selection.
 
 ** Setting up grid-select 
 
@@ -148,14 +162,7 @@ The rest is related to behavior or appearance.
     
  Any can be set or nil. The defaults will be used accordingly. =:Posframe=
  greater than 0 will result in a posframe grid while 0 or less will
- give a buffer grid.  The same rules apply to =:auto-select=
-
-** Auto-Select
-
-Auto-select can be turned on or off by default and on or off with a keyword.
-If it is on, the item list has a length of 1 and that item is not nil,
-the item will be returned as the choice and appropriate actions will
-occur. This eliminates needing to type [Return] to make a selection.
+ give a buffer grid.  The same rules apply to =:auto-select=.
 
 ** List Order
  
@@ -268,7 +275,7 @@ there is one.
 In all cases it returns the choice.
 
 There are multiple examples of this in [[https://codeberg.org/ZeniesQis/gs-fun.git][my gs-fun package]] and also in
-[[https://codeberg.org/ZeniesQis/persp-topics.git][my persp-topics project.]]  Here is one with just an =:action list=.
+[[https://codeberg.org/ZeniesQis/persp-topics.git][my persp-topics project.]]  Here is a funny one with just an =:action list=.
 
 #+begin_src emacs-lisp
 (defun gs-fun-windows ()
@@ -290,7 +297,7 @@ Uses \='grid-select-actions\=' instead of grid-select."
 Here are some more examples using items, action and action-list
 
 The function =persp-topics-persp-kill= is recursive, it will continue to present
-a selections until it is cancelled.  This makes it easy clean up your perspectives.
+selections until it is cancelled.  This makes it easy clean up your perspectives.
 
 The function =gs-fun-kill-buffers= works similarly for cleaning up buffers.  Both
 functions use a warning face set, which is obviously cautionary.
