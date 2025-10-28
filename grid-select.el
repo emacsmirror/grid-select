@@ -1,4 +1,4 @@
-;; grid-select.el --- An alterative UI to select lists   -*- lexical-binding:t -*-
+;;; grid-select.el --- An alterative UI to select lists   -*- lexical-binding:t -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
@@ -610,19 +610,19 @@ Also carrying forward any fonts that may have been \='setq-local\='."
                             current-item
                             auto-select)
   
-  "grid-select, to create a selection grid.
+  "Grid-select, to create a selection grid.
 An alternative to select lists. Provides a selection list as a grid
 and returns the choice.
 
 ITEMS is a list of strings or symbols to choose from.
 ITEMS may be nil, if an ACTION-LIST is provided. If neither
-are provided grid-select does nothing.
+are provided `grid-select' does nothing.
 ACTION is a function to call with choice.
 ACTION-LIST is an alist of key values in a cons, where the values are functions
 that take no arguments.
 
 The keys in the ACTION-LIST will be appended to the item-list. This will
-cause them to always be on the outer edges of the grid-select.
+cause them to always be on the outer edges of the `grid-select'.
 When chosen the function associated with the key will be called.
 If there is no match in the action-list, and there is an ACTION function
 defined, it will be called with the value of the selection. In all cases
@@ -639,8 +639,8 @@ ordering items in recently selected order. If no key is specified no history
 is kept and Items will be given in their original order.
 CURRENT-ITEM is the value of the currently used item in the select-list.
 For buffers that would be the buffer name of the current buffer.
-Or the persp-name of the current perspective for instance.
-AUTO-SELECT true causes grid-select to automatically select the last item if
+Or the `persp-name' of the current perspective for instance.
+AUTO-SELECT true causes `grid-select' to automatically select the last item if
 filtering has reduced it to one non-nil item."
   (interactive)
   (let* ((items (or items '()))
@@ -739,10 +739,7 @@ The COLUMN-WIDTH for the table may also be specified."
                     :poshandler 'posframe-poshandler-frame-center)))
   
   (grid-select-move-to-center (length grid-select-current-matrix))
-  (grid-select-read-keys items)
-
-  
-  )
+  (grid-select-read-keys items))
 
 (defun grid-select-read-keys (items &optional filter-string)
   "Read keyboard events and do the right things.
@@ -753,7 +750,7 @@ and cancel.
 Characters typed append to a FILTER-STRING which causes the table
 to be filtered and re-rendered. Backspace shortens the FILTER-STRING
 and causes a re-render as well. Recurses until a choice is made or
-the grid-select is cancelled."
+the `grid-select' is cancelled."
 
   ;; This is auto select. bypass read-key and emulate a return (13)
   (let ((last-item-selected (if (and grid-select-auto-select ;; auto-select is on.
@@ -880,7 +877,8 @@ quotes. It's probably only aesthetic but I like pretty data."
           (car property) (cdr property) ))
 
 (defun grid-select-format-setq-list (name cons-list)
-  "Format a setq NAME for a stringified list of things, given by FN."
+  "Format a setq NAME for a stringified list of things, given by FN.
+Argument CONS-LIST is a list of cons to be printed with values quoted."
   (concat
    (format
     "(setq %s \n'(" name)
@@ -915,12 +913,12 @@ with the HISTORY set to VAR-NAME."
       (load file-name))))
 
 (defun grid-select-get-history (key)
-  "Retrieve the list of history values for key"
+  "Retrieve the list of history values for KEY."
   (map-values
    (seq-uniq (map-filter #'(lambda (k _) (equal key k)) grid-select-history))))
 
 (defun grid-select-maybe-move-first-to-last (items test-item)
-  "If TEST-TIME matches the first item in ITEMS move it to the end."
+  "If TEST-ITEM matches the first item in ITEMS move it to the end."
   (if (and test-item
            (equal test-item (car items)))
       (append (cdr items)
@@ -951,7 +949,7 @@ The ITEM will will be stored in a cons with it's KEY.
 This will save any action names as well but those
 will never appear in a buffer list, so will always
 fall out when getting the list ordered by most recent."
-  (when (and item key) 
+  (when (and item key)
     (setq grid-select-history (append (list (cons key (format "%s" item)))
                            grid-select-history))
     (grid-select-persist-history
@@ -990,7 +988,7 @@ fall out when getting the list ordered by most recent."
 ;;  twenty-five twenty-six twenty-seven twenty-eight twenty-nine))
 
 (defun grid-select-test (&optional items)
-  "A test of grid-select which takes an optional list of ITEMS."
+  "A test of `grid-select' which takes an optional list of ITEMS."
   (interactive)
   (let ((items
          (or items
@@ -1002,7 +1000,7 @@ fall out when getting the list ordered by most recent."
              (grid-select :items items :column-width 20 :posframe 0))))
 
 (defun grid-select-test-posframe (&optional items)
-  "A test of grid-select which takes an optional list of ITEMS."
+  "A test of `grid-select' which takes an optional list of ITEMS."
   (interactive)
   (let ((items
          (or items
@@ -1014,7 +1012,7 @@ fall out when getting the list ordered by most recent."
              (grid-select :items items :posframe 1))))
 
 (defun grid-select-test-fonts (&optional items)
-  "A test of grid-select which takes an optional list of ITEMS."
+  "A test of `grid-select' which takes an optional list of ITEMS."
   (interactive)
   (let ((items
          (or items
@@ -1066,7 +1064,7 @@ fall out when getting the list ordered by most recent."
   '((((background dark)) (:background "#999932327777"
                           :foreground "#77EEEE"
                           :weight extra-bold
-                          :height 1.4)) 
+                          :height 1.4))
     (t                   (:background "MediumAquamarine")))
   "*Face (Larger) used for cell at current position in Grid-select."
   :group 'grid-select)
@@ -1093,7 +1091,7 @@ fall out when getting the list ordered by most recent."
 (defface grid-select-current-face
   '((((background dark)) (:background "#999932325555"
                           :foreground "#77EEEE"
-                          :weight extra-bold)) 
+                          :weight extra-bold))
     (t                   (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
@@ -1223,7 +1221,7 @@ fall out when getting the list ordered by most recent."
   :group 'grid-select)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; not used by anyone. 
+;; not used by anyone.
 
 (defface grid-select-current-face2
   '((((background dark)) (:background "#445566"
