@@ -649,10 +649,12 @@ filtering has reduced it to one non-nil item."
          (all-items (append items (map-keys action-list)))
          (choice (and (< 0 (length all-items))
                       (grid-select--grid-select all-items
-                                     column-width
-                                     grid-face current-face empty-face
-                                     posframe
-                                     auto-select)))
+                                     :column-width column-width
+                                     :grid-face grid-face
+                                     :current-face current-face
+                                     :empty-face empty-face
+                                     :posframe posframe
+                                     :auto-select auto-select)))
          (al-action (and choice
                          (cdar
                           (map-filter
@@ -668,7 +670,9 @@ filtering has reduced it to one non-nil item."
     choice))
 
 
-(defun grid-select--grid-select (items &optional column-width grid-face current-face empty-face posframe auto-select)
+(cl-defun grid-select--grid-select (items &key column-width
+                               grid-face current-face empty-face
+                               posframe auto-select)
   "Create a buffer and make the grid select menu.
 
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
