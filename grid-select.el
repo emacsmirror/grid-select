@@ -681,21 +681,23 @@ setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe wi
 be used, if 0 or less a buffer will be displayed. ITEMS are arranged
 within the grid from the center outward."
   (interactive)
-  (let ((grid-face    (or grid-face grid-select-grid-face))
-        (current-face (or current-face grid-select-current-face))
-        (empty-face   (or empty-face grid-select-empty-face))
-        (column-width (or column-width grid-select-default-col-width))
-        (use-posframe (cond
-                       ((not (display-graphic-p)) nil)
-                       ((not posframe) grid-select-use-posframe)
-                       ((> 1 posframe) nil)
-                       ((< 0 posframe) t)
-                       (t    grid-select-use-posframe)))
-        (auto-select  (cond
-                       ((not auto-select) grid-select-auto-select)
-                       ((> 1 auto-select) nil)
-                       ((< 0 auto-select) t)
-                       (t grid-select-auto-select))))
+  (let* ((grid-face    (or grid-face grid-select-grid-face))
+         (current-face (or current-face grid-select-current-face))
+         (empty-face   (or empty-face grid-select-empty-face))
+         (column-width (or column-width grid-select-default-col-width))
+         (posframe (grid-select-possibool posframe))
+         (use-posframe (cond
+                        ((not (display-graphic-p)) nil)
+                        ((not posframe) grid-select-use-posframe)
+                        ((> 1 posframe) nil)
+                        ((< 0 posframe) t)
+                        (t    grid-select-use-posframe)))
+         (auto-select (grid-select-possibool auto-select))
+         (auto-select  (cond
+                        ((not auto-select) grid-select-auto-select)
+                        ((> 1 auto-select) nil)
+                        ((< 0 auto-select) t)
+                        (t grid-select-auto-select))))
 
     ;; kill it if there is already a buffer.
     (and (get-buffer grid-select-buffer)
@@ -713,6 +715,17 @@ within the grid from the center outward."
       (if use-posframe
           (grid-select-posframe items column-width)
         (grid-select-buffer items column-width)))))
+
+(defun grid-select-possibool (possible-bool)
+  "When someone gives a POSSIBLE-BOOL t for posframe or auto-select
+We must guess that they want to turn it on, It is
+a numeric choice so that it can also turn it off."
+  (if (and possible-bool
+           (not (numberp possible-bool)))
+      (progn
+        (message "Grid-select: Expecting a number, Assuming a 1.")
+        1)
+    possible-bool))
 
 (defun grid-select-buffer (items &optional column-width)
   "Create a buffer and make the grid.
