@@ -633,9 +633,9 @@ the choice is returned.
 Use COLUMN-WIDTH if given.
 GRID-FACE, CURRENT-FACE and EMPTY-FACE will
 over-ride the default faces.
-POSFRAME overides the
-setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
-be used, if 0 or less a buffer will be displayed.
+POSFRAME overides the setting in \='grid-select-use-posframe\='.
+If it is greater than 0 a posframe will be used, if 0 or less a buffer will
+be displayed.
 HISTORY KEY is a key to use for values when saving selection history and
 ordering items in recently selected order. If no key is specified no history
 is kept and Items will be given in their original order.
