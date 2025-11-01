@@ -563,12 +563,13 @@ REMEMBER-POS when we are just re-rendering for movement."
   (grid-select-make-grid items matrix-size)
   (tabulated-list-print remember-pos))
 
-(defun grid-select-make-table (items &optional column-width)
+(defun grid-select-make-table (items &optional column-width size)
   "Create and populate a select grid buffer.
 PROMPT is a heading, ITEMS is a list of the selection items to
 display, COLUMN-WIDTH is an overiding column width from the default.
-Also carrying forward any fonts that may have been \='setq-local\='."
-  (let* ((grid-select-grid (grid-select-make-grid items))
+Also carrying forward any fonts that may have been \='setq-local\='.
+SIZE indicates the desired size over the calculated size."
+  (let* ((grid-select-grid (grid-select-make-grid items size))
          (grid-face    grid-select-grid-face)
          (current-face grid-select-current-face)
          (empty-face   grid-select-empty-face)
@@ -608,7 +609,8 @@ Also carrying forward any fonts that may have been \='setq-local\='."
                             posframe
                             history-key
                             current-item
-                            auto-select)
+                            auto-select
+                            continue)
   
   "Grid-select, to create a selection grid.
 An alternative to select lists. Provides a selection list as a grid
@@ -641,46 +643,172 @@ CURRENT-ITEM is the value of the currently used item in the select-list.
 For buffers that would be the buffer name of the current buffer.
 Or the `persp-name' of the current perspective for instance.
 AUTO-SELECT true causes `grid-select' to automatically select the last item if
-filtering has reduced it to one non-nil item."
+filtering has reduced it to one non-nil item.
+CONTINUE true causes grid select continue listening for input if a selection
+has an action. If there is no action, `grid-select' returns the choice. Otherwise
+grid select continues until cancelled."
   (interactive)
   (let* ((items (or items '()))
          (items (grid-select-recent-list-order items history-key current-item))
          (action-list (or action-list '()))
          (all-items (append items (map-keys action-list)))
-         (choice (and (< 0 (length all-items))
-                      (grid-select--grid-select all-items
-                                     :column-width column-width
-                                     :grid-face grid-face
-                                     :current-face current-face
-                                     :empty-face empty-face
-                                     :posframe posframe
-                                     :auto-select auto-select)))
-         (al-action (and choice
-                         (cdar
-                          (map-filter
-                           #'(lambda (k v)
-                               (if (equal k choice) v))
-                           action-list)))))
+         (choice-fn (grid-select-create-process-choice-fn action action-list history-key)))
 
-    (when choice
-      (grid-select-save-history choice history-key)
-      (cond
-       (al-action (funcall al-action))
-       (action (funcall action choice))))
-    choice))
+    (message "grid-select: buffer %s" (current-buffer))
+    
+    (when (< 0 (length all-items))
+      (grid-select--process-grid-select all-items
+                             :column-width column-width
+                             :grid-face grid-face
+                             :current-face current-face
+                             :empty-face empty-face
+                             :posframe posframe
+                             :auto-select auto-select
+                             :continue continue
+                             :process-choice-fn choice-fn))))
+
+(defun grid-select-create-process-choice-fn (action action-list history-key)
+  "Create a lambda function which takes a selection and processes it.
+according to ACTION, ACTION-LIST and HISTORY-KEY.
+CHOICE is the selection to process, ACTION is the action function,
+ACTION-LIST is the list of actions and their keys.  HISTORY-KEY is
+the key to save the choice under.
+
+If the choice is found in the action-list the function will be called.
+otherwise if there is an action function that will be called.
+If there is a history-key the choice will be saved in history.
+Returns t if an action was called and nil otherwise."
+  
+  #'(lambda (choice)
+      (if choice
+          (let ((al-action
+                 (cdar
+                  (map-filter
+                   #'(lambda (k v)
+                       (if (equal k choice) v))
+                   action-list))))
+
+            (grid-select-save-history choice history-key)
+
+            (condition-case err
+                (cond
+                 (al-action  (funcall al-action))
+                 (action  (funcall action choice)))
+              (error
+               (message "%s" (error-message-string err))))
+            
+            (or al-action action))
+        nil)))
+
+(cl-defun grid-select--process-grid-select (items &key column-width
+                                       grid-face current-face empty-face
+                                       posframe auto-select continue
+                                       process-choice-fn
+                                       keep-item-stack
+                                       size)
+  "Handle calls to create a selection grid using ITEMS.
+Uses process-choice-fn to handle actions and saving of choice history.
+
+If CONTINUE is true, recurses until the choice is not, or there was
+no action. The new item list is popped from the stack. Read-keys pushed
+the last selection list on the stack before terminating.
+
+SIZE is used to force or keep a grid size.
+
+KEEP-ITEM-STACK tells the read-keys function to keep it's item-stack.
+Size is given to `grid-select--grid-select' so that the new table will be the same
+size as the last table.
+
+This gives the appearance of `grid-select' saving state.
+
+See the doc for `grid-select' function for explanations of
+COLUMN-WIDTH, GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
+  
+  (let* ((choice (grid-select--grid-select items
+                                :column-width column-width
+                                :grid-face grid-face
+                                :current-face current-face
+                                :empty-face empty-face
+                                :posframe posframe
+                                :auto-select auto-select
+                                :size size
+                                :keep-item-stack keep-item-stack))
+         
+         
+         ;; I was hoping I could focus the correct buffer/window/frame.
+         ;; then return to the posframe.  But it's complicated even when
+         ;; it works I've then lost the posframe. I think I need to step
+         ;; further back if I want to keep a posframe and continue using
+         ;; it for subsequent calls without blinking inbetween.
+         
+         ;; (when choice
+         ;;   (grid-select-funcall-with-frame
+         ;;    buffer
+         ;;    process-choice-fn choice))
+         
+         (processed-action (funcall process-choice-fn choice)))
+
+    ;; (message "processed-action %s" processed-action)
+    
+    (cond
+     ((not choice) (grid-select-terminate-grid choice))  ;; quit.
+
+     ;; recurse to continue.
+     ((and processed-action continue)
+      (grid-select--process-grid-select (pop grid-select-item-list-stack)
+                             :size (length grid-select-current-matrix)
+                             :keep-item-stack t
+                             :column-width column-width
+                             :grid-face grid-face
+                             :current-face current-face
+                             :empty-face empty-face
+                             :posframe posframe
+                             :auto-select auto-select
+                             :continue continue
+                             :process-choice-fn process-choice-fn))
+     
+     (t (grid-select-terminate-grid choice)))))
+
+  (defun grid-select-terminate-grid (choice)
+    "kill the buffer and return the choice"
+    ;; (kill-buffer)
+    choice)
+
+
+;; doesn't work...
+(defun grid-select-funcall-with-frame (buffer function args)
+  "Check for posframe and switch frames for the action.
+Argument BUFFER is an attempt to execute actions within the current buffer when posframe remains active.
+Argument FUNCTION The function to call with ARGS."
+
+  (message "funcall: posframe %s\n current buffer: %s\n"
+           (framep posframe--frame) (current-buffer))
+  (if (framep posframe--frame)
+      (with-current-buffer buffer
+        (with-selected-frame (frame-parent)
+          (funcall function args)))
+    (funcall function args)))
 
 
 (cl-defun grid-select--grid-select (items &key column-width
                                grid-face current-face empty-face
-                               posframe auto-select)
+                               posframe auto-select
+                               keep-item-stack
+                               size)
+  
   "Create a buffer and make the grid select menu.
 
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
 over-ride the default faces. If POSFRAME is given, that will overide the
 setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
 be used, if 0 or less a buffer will be displayed. ITEMS are arranged
-within the grid from the center outward."
+within the grid from the center outward.
+
+Process-choice-fn is a function which will call any actions needed and
+save the choice to history as needed. It returns t if an action was
+called or nil if there was no action."
   (interactive)
+  
   (let* ((grid-face    (or grid-face grid-select-grid-face))
          (current-face (or current-face grid-select-current-face))
          (empty-face   (or empty-face grid-select-empty-face))
@@ -713,13 +841,16 @@ within the grid from the center outward."
       (setq-local grid-select-auto-select auto-select)
       
       (if use-posframe
-          (grid-select-posframe items column-width)
-        (grid-select-buffer items column-width)))))
+          (grid-select-posframe items column-width size)
+        (grid-select-buffer items column-width size))
+      
+      (grid-select-read-keys items nil keep-item-stack))))
 
 (defun grid-select-possibool (possible-bool)
-  "When someone gives a POSSIBLE-BOOL t for posframe or auto-select
+  "Test when someone gives a POSSIBLE-BOOL.
+Test for t when setting posframe or auto-select
 We must guess that they want to turn it on, It is
-a numeric choice so that it can also turn it off."
+a numeric choice so that the option can also turn it off."
   (if (and possible-bool
            (not (numberp possible-bool)))
       (progn
@@ -727,23 +858,24 @@ a numeric choice so that it can also turn it off."
         1)
     possible-bool))
 
-(defun grid-select-buffer (items &optional column-width)
+(defun grid-select-buffer (items &optional column-width size)
   "Create a buffer and make the grid.
 ITEMS are arranged within the grid from the center outward.
-The COLUMN-WIDTH for the table may also be specified."
+The COLUMN-WIDTH for the table may also be specified.
+Optional argument SIZE is to over-ride the calculated size of the grid."
   (switch-to-buffer grid-select-buffer)
-  (grid-select-make-table items column-width)
-  (grid-select-mode)
-  (grid-select-read-keys items))
+  (grid-select-make-table items column-width size)
+  (grid-select-mode))
 
-(defun grid-select-posframe (items &optional column-width)
+(defun grid-select-posframe (items &optional column-width size)
   "Create a buffer and make the grid in a posframe.
 ITEMS are arranged within the grid from the center outward.
-The COLUMN-WIDTH for the table may also be specified."
+The COLUMN-WIDTH for the table may also be specified.
+Optional argument SIZE is to over-ride the calculated size of the grid."
 
   (when (posframe-workable-p)
     
-    (grid-select-make-table items column-width)
+    (grid-select-make-table items column-width size)
 
     ;; refresh the frame every .025 seconds.
     ;; Recursive calls to select-grid were too fast
@@ -755,14 +887,16 @@ The COLUMN-WIDTH for the table may also be specified."
                     :cursor nil
                     :poshandler 'posframe-poshandler-frame-center)))
   
-  (grid-select-move-to-center (length grid-select-current-matrix))
-  (grid-select-read-keys items))
+  (grid-select-move-to-center (length grid-select-current-matrix)))
 
-(defun grid-select-read-keys (items &optional filter-string)
+(defun grid-select-read-keys (items &optional filter-string keep-item-stack)
   "Read keyboard events and do the right things.
 ITEMS and FILTER-STRING are used to re-render when filtering is used.
 Arrow keys, Return and Escape or Ctrl-g to move and choose
 and cancel.
+
+KEEP-ITEM-STACK is used for recursive select-grids or read-keys.
+It so that they can maintain the state of the item-list stack across calls.
 
 Characters typed append to a FILTER-STRING which causes the table
 to be filtered and re-rendered. Backspace shortens the FILTER-STRING
@@ -770,13 +904,18 @@ and causes a re-render as well. Recurses until a choice is made or
 the `grid-select' is cancelled."
 
   ;; This is auto select. bypass read-key and emulate a return (13)
-  (let ((last-item-selected (if (and grid-select-auto-select ;; auto-select is on.
-                                     (equal 1 (length items))  ;; There is only one.
-                                     (car items))
-                                t nil))) ;; its not nil.
+  (let* ((last-item-selected (if (and grid-select-auto-select ;; auto-select is on.
+                                      (equal 1 (length items))  ;; There is only one.
+                                      (car items))
+                                 t nil))) ;; its not nil.
 
+    (when (not keep-item-stack)
+      (setq grid-select-item-list-stack nil))
+
+    ;; short circuit for auto-select.
     (let* ((event (if last-item-selected 13
                     (read-key)))
+           
            (_ (cond
                ((eq event 'right) (grid-select-next-column))
                ((eq event 'left) (grid-select-previous-column))
@@ -806,10 +945,8 @@ the `grid-select' is cancelled."
                                 filter-string))
            
            ;; subtract a character to filter by. pop later...
-           (new-filter-string (if (and (eq event 127)    ; Backspace
-                                       (> (length filter-string) 0))
-                                  (substring filter-string 0
-                                             (1- (length filter-string)))
+           (new-filter-string (if (eq event 127)    ; Backspace
+                                  (grid-select-shorten-filter filter-string)
                                 new-filter-string))
            
            ;; get the new item list or not.
@@ -832,26 +969,41 @@ the `grid-select' is cancelled."
            (new-filter-string (if grid-select-accumulate-filter-string
                                   new-filter-string
                                 nil)))
-      
+
       ;; We have a different list.
-      ;; push the last one if the new one is shorter.
+      ;; Or we have moved.
+      ;;
+      ;; push the last list if the new one is shorter.
+      ;; We give the new-items to the recursion.
       ;; re-render with the new list, keeping the grid size.
-      (when (or moved
-                (not (eq items new-items)))
+      (grid-select-maybe-re-render moved items new-items)
 
-        (when (> (length items) (length new-items))
-          (push items grid-select-item-list-stack))
+      (cond
+       (quit (grid-select-terminate-read choice new-items))
+       ;; selected
+       (choice (grid-select-terminate-read choice new-items))
+       ;; as usual
+       (t (grid-select-read-keys new-items
+                      new-filter-string t) )))))
 
-        (when (not moved)
-          (grid-select-move-to-center (length grid-select-current-matrix)))
+(defun grid-select-terminate-read (choice items)
+  "Save the last ITEMS list as needed, kill the buffer, return CHOICE.
+Only save if there is more than one item and the length of the top list
+on the stack is different from the current item-list.
 
-        (grid-select-re-render new-items (length grid-select-current-matrix) t))
-      
-      (if (or choice quit)
-          (progn
-            (kill-buffer)
-            choice)
-        (grid-select-read-keys new-items new-filter-string)))))
+ie. someone filtered, and then arrowed to a selection."
+  (when (and (< 1 (length items))
+             (not
+              (equal (length items)
+                     (length (car grid-select-item-list-stack)))))
+    (push items grid-select-item-list-stack))
+  ;; don't kill the buffer yet. It might need to stay.
+  ;; delaying the kill doesn't help.
+  ;; I thought by not killing it here, I could keep
+  ;; the posframe and reuse it. But there is something more.
+  ;; I was hoping to eliminate the flicker on continue.
+  (kill-buffer)
+  choice)
 
 (defun grid-select-filter (item-list filter)
   "Filter a ITEM-LIST using a FILTER string.
@@ -866,6 +1018,28 @@ when it searches them."
                             nil))
                       item-list))
     item-list))
+
+(defun grid-select-shorten-filter (filter-string)
+  "Shorten the FILTER-STRING by one character."
+  (when (> (length filter-string) 0)
+    (substring filter-string 0
+               (1- (length filter-string)))))
+
+(defun grid-select-maybe-re-render (moved items new-items)
+  "Re-render as needed.
+if MOVED or the ITEMS are not the same as the NEW-ITEMS."
+  
+  (when (or moved
+            (not (eq items new-items)))
+    
+    
+    (when (> (length items) (length new-items))
+      (push items grid-select-item-list-stack))
+
+    (when (not moved)
+      (grid-select-move-to-center (length grid-select-current-matrix)))
+
+    (grid-select-re-render new-items (length grid-select-current-matrix) t)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Item list history, order by most recent.
