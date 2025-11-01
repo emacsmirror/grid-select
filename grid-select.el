@@ -655,8 +655,6 @@ grid select continues until cancelled."
          (all-items (append items (map-keys action-list)))
          (choice-fn (grid-select-create-process-choice-fn action action-list history-key)))
 
-    (message "grid-select: buffer %s" (current-buffer))
-    
     (when (< 0 (length all-items))
       (grid-select--process-grid-select all-items
                              :column-width column-width
