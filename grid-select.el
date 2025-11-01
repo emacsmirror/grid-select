@@ -116,11 +116,12 @@
 ;; (setq grid-select-use-posframe nil)
 
 ;; Depending on your prefrences, you may wish to set the variable
-;; 'grid-select-accumulate-filter-string' to nil. This changes the filtering
-;; of the choices to use a single character for each subsequent
-;; filter. The default is t, which searches with a growing filter string.
+;; 'grid-select-accumulate-filter-string' to t. This changes the filtering
+;; of the choices to use an accumulated string for each subsequent
+;; filter. The default is nil, which searches the current items with a
+;; single character.
 ;;
-;; (setq grid-select-accumulate-filter-string nil)
+;; (setq grid-select-accumulate-filter-string t)
 ;;
 ;; Grid select has three faces that can be set to whatever you like. There
 ;; are settings for them. There are just a few faces supplied that should
@@ -159,7 +160,7 @@
 (require 'map)
 (require 'f)
 
-(defvar grid-select-buffer " *select-grid*")
+(defvar grid-select-buffer " *grid-select*")
 
 (defvar grid-select-current-matrix nil
   "The current grid matrix in use.")
@@ -170,7 +171,7 @@ As the list is filtered, the last list is pushed to the stack. A
 backspace pops the last list returning to the previous list. The filter
 is one character at a time. So that it is an orderless filter.")
 
-(defvar grid-select-accumulate-filter-string t
+(defvar grid-select-accumulate-filter-string nil
   "When true, Accumulate a filter string.
 The letters typed will accumulate in a filter string. In usage this
 means that when the grid is filtered it will filter for letter
