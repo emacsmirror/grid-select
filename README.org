@@ -41,7 +41,7 @@ and off. Some grids are better if the order doesn't change.
 
 ** Two ways of filtering.
 
-The default way of filtering is with an accumulated string. The behavior
+The default way of filtering is with an single character. The behavior
 can be changed with the variable =grid-select-accumulate-filter-string=.
 
 Each successive letter narrows the choices, but the list is filtered
@@ -51,7 +51,7 @@ created by them exists within the choices.
 The second way, The filter does not accumulate. The first letter narrows
 the selection, and another letter will narrow it again. This is a bit
 like =orderless=, the letters do not need to be next to each other to
-match. It's also a little slow when you know what you want.
+match. 
 
 *** An Example
 
@@ -60,7 +60,7 @@ typing an 'e'. Both methods would narrow the list to ='messages items'=.
 
 With accumulation on, then typing an s would narrow it to 'messages'.
 With accumulation off,  it would continue to match both. It can also
-be advantageous.  The choice is yours.
+be advantageous.  
 
 In either case, =backspace= results in returning to the previous selection
 of choices.
@@ -87,16 +87,19 @@ the variable =grid-select-use-posframe= which defaults to =t=.
 #+end_src
 
 Depending on your prefrences, you may wish to set the variable
-=grid-select-accumulate-filter-string= to nil. This changes the filtering
-of the choices to use a single character for each subsequent
-filter. The default is t, which searches with a growing filter string.
+=grid-select-accumulate-filter-string= to t. This changes the filtering of
+the choices to use an accumulating filter string for each subsequent
+filter. The default is nil, which searches each narrowed item list with
+a single character.
 
 #+begin_src emacs-lisp
-(setq grid-select-accumulate-filter-string nil)
+(setq grid-select-accumulate-filter-string t)
 #+end_src
 
 Another setting you may or may not like is *Auto-Select*. It can be turned on by
 default or with a keyword on the grid-select call. This setting is off by default.
+I recommend trying it, it removes typing [Return] a lot.  With good names with
+some unique letters to group them and identify them this can be amazingly efficient.
 
 When on, and the item select list is filtered down to one not nil item, the item is
 chosen automatically.
@@ -160,10 +163,25 @@ The rest is related to behavior or appearance.
   - =:empty-face=   The face to use on empty-cells.
   - =:posframe=   Use posframe if > 0,  turn it off if < 1.
   - =:auto-select=   auto-select if > 0,  turn it off if < 1.
+  - =:continue=  A recursive grid-select for actions.
     
  Any can be set or nil. The defaults will be used accordingly. =:Posframe=
  greater than 0 will result in a posframe grid while 0 or less will
  give a buffer grid.  The same rules apply to =:auto-select=.
+
+** Continue
+
+Continue is an internal recursion for grid selects that do repeatable actions.
+As long as the choice was an action, it will continue to go.
+
+Continue preserves the item list, so it does not change, It does maintain
+the item-list stack so that the grid does not change shape with each recursion.
+The original item-list is stored in =grid-select-item-list-stack=, and continues
+to stay there for the duration of the grid-select instance.
+
+This does not work for actions like =kill-buffer= which actually require that the
+item list be modified.  For those types of applications the recursion should be
+done externally to grid-select.
 
 ** List Order
  
