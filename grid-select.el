@@ -217,9 +217,9 @@ previous list of choices.")
   "The actual list of recent items. Most recent first.")
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Tabulated list mode.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (define-derived-mode grid-select-mode
   tabulated-list-mode "grid-select"
@@ -239,7 +239,7 @@ previous list of choices.")
   "<down>" #'grid-select-next-row
   "ESC"  #'kill-buffer)
 
-;;; Helpers.
+;; Helpers.
 
 (defun grid-select-range (start stop &optional increment)
   "Give a list of numbers in range from START to STOP by INCREMENT.
@@ -256,9 +256,9 @@ The default is to increment by 1."
                 (grid-select-range new-start stop increment))
       (list start))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Build a sparce matrix in a spiral from the center.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (defun grid-select-give-next-coord (&optional cons-coord)
   "Give a full sequence of coordinates for a spiral ring.
@@ -336,7 +336,7 @@ Used by mapc for the side affect of modifying the matrix."
 
 (defun grid-select-make-matrix (size)
   "Create an empty matrix of SIZE."
-  (mapcar #'(lambda (_) (make-list size "")) (grid-select-range 1 size)))
+  (mapcar (lambda (_) (make-list size "")) (grid-select-range 1 size)))
 
 (defun grid-select-make-grid (items &optional size)
   "Make a grid which holds ITEMS ordering items from the center out.
@@ -354,14 +354,15 @@ in a 3x3 that will be 2,2 and a 5x5 will be 3,3, etc."
 
     (setq grid-select-current-matrix matrix)
     
-    (mapc #'(lambda (item) (grid-select-populate center-offset matrix item))
+    (mapc (lambda (item) (grid-select-populate center-offset matrix item))
           items-w-coords)
     
     matrix))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Movement: Where are we in the tabulated-list a where can we go?
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
+
 (defun grid-select-get-center ()
   "Get the center column/row from the current matrix."
   (floor (/ (length grid-select-current-matrix) 2)))
@@ -479,10 +480,10 @@ then to the center column. I'm not sure why it does that. It doesn't
 when moving interactively. I didn't care that much once I figured out
 the work-around."
   (goto-char (point-min))
-  (mapc #'(lambda (_) (forward-line))
+  (mapc (lambda (_) (forward-line))
         (grid-select-range 1 row))
 
-  (mapc #'(lambda (_) (tabulated-list-next-column))
+  (mapc (lambda (_) (tabulated-list-next-column))
         (grid-select-range 1 col)))
 (defun grid-select-format-entries ()
   "Make a list of ids and fields in the tabulated list format."
@@ -491,9 +492,9 @@ the work-around."
             (grid-select-range 0 row-range))))
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Formatting and propertizing
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (defun grid-select-propertize-cell (value row-num col-num)
   "Propertize a cell VALUE based on ROW-NUM and COL-NUM."
@@ -506,10 +507,10 @@ The ID is the row number, followed by a list of propertized values."
          (col-range (1- (length row)) ))
     (list row-num
           (vconcat
-           (mapcar #'(lambda (col-num)
-                       (grid-select-propertize-cell
-                        (nth col-num row)
-                        row-num col-num))
+           (mapcar (lambda (col-num)
+                     (grid-select-propertize-cell
+                      (nth col-num row)
+                      row-num col-num))
                    (grid-select-range 0 col-range))))))
 
 (defun grid-select-format-cell-value (value)
@@ -543,9 +544,9 @@ detect empty cells."
       grid-select-current-face)
      (t grid-select-grid-face))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;;  Make the table.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (defun grid-select-make-columns-def (size column-width)
   "Create a vector of SIZE column definitions with COLUMN-WIDTH.
@@ -553,9 +554,9 @@ Tabulated list requires column definition which is a list consisting
 of a name, a width and a boolean to indicate sorting.
 Here the 0 indexed column number is the name."
   (vconcat
-   (mapcar #'(lambda (n)
-               (list
-                (format "%s" n) column-width nil))
+   (mapcar (lambda (n)
+             (list
+              (format "%s" n) column-width nil))
            (grid-select-range 0 (1- size)))))
 
 (defun grid-select-re-render (items matrix-size &optional remember-pos)
@@ -599,9 +600,9 @@ SIZE indicates the desired size over the calculated size."
     (tabulated-list-print)
     (grid-select-move-to-center size)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; The grid-select interactive functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------                      ;;; The grid-select interactive functions.
+;;---------------------------------------------------------------------
+
 (cl-defun grid-select (&key items action action-list
                             column-width
                             grid-face
@@ -678,26 +679,26 @@ otherwise if there is an action function that will be called.
 If there is a history-key the choice will be saved in history.
 Returns t if an action was called and nil otherwise."
   
-  #'(lambda (choice)
-      (if choice
-          (let ((al-action
-                 (cdar
-                  (map-filter
-                   #'(lambda (k v)
-                       (if (equal k choice) v))
-                   action-list))))
+  (lambda (choice)
+    (if choice
+        (let ((al-action
+               (cdar
+                (map-filter
+                 (lambda (k v)
+                   (if (equal k choice) v))
+                 action-list))))
 
-            (grid-select-save-history choice history-key)
+          (grid-select-save-history choice history-key)
 
-            (condition-case err
-                (cond
-                 (al-action  (funcall al-action))
-                 (action  (funcall action choice)))
-              (error
-               (message "%s" (error-message-string err))))
-            
-            (or al-action action))
-        nil)))
+          (condition-case err
+              (cond
+               (al-action  (funcall al-action))
+               (action  (funcall action choice)))
+            (error
+             (message "%s" (error-message-string err))))
+          
+          (or al-action action))
+      nil)))
 
 (cl-defun grid-select--process-grid-select (items &key column-width
                                        grid-face current-face empty-face
@@ -1011,10 +1012,10 @@ it will remain in the list. Ensures that the values are strings
 when it searches them."
   (if filter
       (delete nil
-              (mapcar #'(lambda (x)
-                          (if (string-search filter (format "%s" x))
-                              x
-                            nil))
+              (mapcar (lambda (x)
+                        (if (string-search filter (format "%s" x))
+                            x
+                          nil))
                       item-list))
     item-list))
 
@@ -1040,14 +1041,15 @@ if MOVED or the ITEMS are not the same as the NEW-ITEMS."
 
     (grid-select-re-render new-items (length grid-select-current-matrix) t)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Item list history, order by most recent.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
+
 (defun grid-select-some-intersection-pred (value test-list)
   "Find if VALUE is in TEST-LIST return it if so."
-  (cl-some #'(lambda (y)
-               (when (equal y value)
-                 y))
+  (cl-some (lambda (y)
+             (when (equal y value)
+               y))
            test-list))
 
 (defun grid-select-ordered-intersection (olist test-list)
@@ -1055,8 +1057,8 @@ if MOVED or the ITEMS are not the same as the NEW-ITEMS."
 Returns the same order as the OLIST. Tests each entry of OLIST against
 the contents of TEST-LIST."
   (delete nil
-          (mapcar #'(lambda (x)
-                      (grid-select-some-intersection-pred x test-list))
+          (mapcar (lambda (x)
+                    (grid-select-some-intersection-pred x test-list))
                   olist)))
 
 (defun grid-select-format-cons (property)
@@ -1105,7 +1107,7 @@ with the HISTORY set to VAR-NAME."
 (defun grid-select-get-history (key)
   "Retrieve the list of history values for KEY."
   (map-values
-   (seq-uniq (map-filter #'(lambda (k _) (equal key k)) grid-select-history))))
+   (seq-uniq (map-filter (lambda (k _) (equal key k)) grid-select-history))))
 
 (defun grid-select-maybe-move-first-to-last (items test-item)
   "If TEST-ITEM matches the first item in ITEMS move it to the end."
@@ -1151,9 +1153,10 @@ fall out when getting the list ordered by most recent."
 
 (grid-select-load-history grid-select-history-file-name)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;;  Testing.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
+
 ;; (setq item-list1 '(one))
 ;; (setq item-list2 '(one two))
 ;; (setq item-list3 '(one two three four five))
@@ -1213,9 +1216,9 @@ fall out when getting the list ordered by most recent."
     (message "grid-select-test : %s"
              (grid-select :items items))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;;  Display-buffer-alist for the buffer view of grid select.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 ;; I'm sure this needs attention. FIXME!!!
 ;;
@@ -1243,11 +1246,11 @@ fall out when getting the list ordered by most recent."
 ;;                        ;; (mode-line-format . (:eval (my/helper-window-mode-line-format)))
 ;;                        )))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;;  Faces
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; The default face with height 1.4. Much larger.
 
 (defface grid-select-current-faceL
@@ -1275,7 +1278,7 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; The default face with default font size.
 
 (defface grid-select-current-face
@@ -1300,12 +1303,12 @@ fall out when getting the list ordered by most recent."
   "Face for the the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;; A set of faces for actions which need caution.
-;;;; used by gs-fun-kill-buffers and persp-topics-persp-kill
+;;---------------------------------------------------------------------
+;; A set of faces for actions which need caution.
+;; used by gs-fun-kill-buffers and persp-topics-persp-kill
 
 (defface grid-select-current-warning-face
-  '((((background dark)) (:inherit error
+  '((((background dark)) (:foreground error
                           :background "#555532323333"
                           :weight extra-bold
                           :height 1.2))
@@ -1315,11 +1318,13 @@ fall out when getting the list ordered by most recent."
 
 (defface grid-select-grid-warning-face
   '( (((class color) (min-colors 88) (background light))
-      :inherit warning
+      :foreground yellow
       :background "#ddddff"
+      :weight bold
       :height 1.2)
      (((class color) (min-colors 88) (background dark))
-      :inherit warning
+      :foreground yellow
+      :weight bold
       :background "#440000"
       :height 1.2))
   "Face used for cell values in Grid-select."
@@ -1330,10 +1335,10 @@ fall out when getting the list ordered by most recent."
   "A cautionary face for the the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;; larger font used by persp-topics-persp-kill
+;; larger font used by persp-topics-persp-kill
 
 (defface grid-select-current-warning-faceL
-  '((((background dark)) (:inherit error
+  '((((background dark)) (:foreground red
                           :background "#555532323333"
                           :weight extra-bold
                           :height 1.4))
@@ -1343,11 +1348,13 @@ fall out when getting the list ordered by most recent."
 
 (defface grid-select-grid-warning-faceL
   '( (((class color) (min-colors 88) (background light))
-      :inherit warning
+      :foreground yellow
+      :weight bold
       :background "#ddddff"
       :height 1.4)
      (((class color) (min-colors 88) (background dark))
-      :inherit warning
+      :foreground yellow
+      :weight bold
       :background "#440000"
       :height 1.4))
   "Face used for cell values in Grid-select."
@@ -1358,7 +1365,7 @@ fall out when getting the list ordered by most recent."
   "A cautionary face for the the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; used by gs-fun for buffer switching
 
 (defface grid-select-current-face1
@@ -1386,7 +1393,7 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;; Same faces in the default font size.
+;; Same faces in the default font size.
 
 (defface grid-select-current-face1-default
   '((((background dark)) (:background "#224422"
@@ -1410,7 +1417,7 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; not used by anyone.
 
 (defface grid-select-current-face2
@@ -1438,7 +1445,7 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Used by persp topics and topic templates
 
 (defface grid-select-empty-face3
@@ -1466,8 +1473,8 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) used for cell values in Grid-select."
   :group 'grid-select)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; Used by persp-switch
+;;---------------------------------------------------------------------
+;; Used by persp-switch
 
 (defface grid-select-current-face4
   '((((background dark)) (:background "#555532325555"
@@ -1493,9 +1500,6 @@ fall out when getting the list ordered by most recent."
   '((t :inherit default :height 1.4))
   "Face (Larger) for the empty cells in Grid-select."
   :group 'grid-select)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 
 (provide 'grid-select)
 ;;; grid-select.el ends here.

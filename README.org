@@ -1,5 +1,6 @@
+* Grid Select
+
  Grid-select - an item selection interface
- 
 
 An alternative UI to a select list, inspired by Xmonad's Grid-select.
 
@@ -14,6 +15,10 @@ simple and anything you want is just a couple of keysrokes away. You can
 see everything at once, and it is all centered around where your cursor
 is.
 
+** Actions
+
+Your choices can have actions. 
+
 ** A spiral around the center.
 
 Select grid works by starting at the center with the first item, and
@@ -25,6 +30,8 @@ resembles a diamond as the last cells to fill in are the corners which
 are the furthest away.
 
 ** Two ways of navigating
+
+Filtering  and moving.
 
 The goal is to navigate to your choice as quickly and easily as possible.
 The obvious choice is that you may use the arrow keys to move around the
@@ -152,18 +159,18 @@ are in a terminal.
 =grid-select= takes multiple keywords. At a minimum it needs =:items= and/or =:action-list=.
 The rest is related to behavior or appearance.
 
-  - =:items=    A simple list of strings or symbols
-  - =:action=   A function to call with the choice.
-  - =:action-list=   An alist of strings or symbols paired with functions.
-  - =:history-key=   A keyword to use to categorize history entries.
-  - =:current-item=   The current active item that will be in the list, ie, buffer-name.
+  - =:items=                A simple list of strings or symbols
+  - =:action=               A function to call with the choice.
+  - =:action-list=         An alist of strings or symbols paired with functions.
+  - =:history-key=       A keyword to use to categorize history entries.
+  - =:current-item=     The current active item that will be in the list, ie, buffer-name.
   - =:column-width=   The column width of the table.
-  - =:grid-face=   The face for grid values.
-  - =:current-face=   The face for the current selection.
-  - =:empty-face=   The face to use on empty-cells.
-  - =:posframe=   Use posframe if > 0,  turn it off if < 1.
-  - =:auto-select=   auto-select if > 0,  turn it off if < 1.
-  - =:continue=  A recursive grid-select for actions.
+  - =:grid-face=            The face for grid values.
+  - =:current-face=       The face for the current selection.
+  - =:empty-face=        The face to use on empty-cells.
+  - =:posframe=           Use posframe if > 0,  turn it off if < 1.
+  - =:auto-select=        Auto-select if > 0,  turn it off if < 1.
+  - =:continue=            A recursive grid-select for actions.
     
  Any can be set or nil. The defaults will be used accordingly. =:Posframe=
  greater than 0 will result in a posframe grid while 0 or less will
