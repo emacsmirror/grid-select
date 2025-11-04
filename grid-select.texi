@@ -1,0 +1,546 @@
+\input texinfo    @c -*- texinfo -*-
+@c %**start of header
+@setfilename README.info
+@settitle 
+@documentencoding UTF-8
+@documentlanguage en
+@c %**end of header
+
+@dircategory Misc
+@direntry
+* (README).             .
+@end direntry
+
+@finalout
+@titlepage
+@title 
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top 
+@end ifnottex
+
+@menu
+* Grid Select::
+
+@detailmenu
+--- The Detailed Node Listing ---
+
+Grid Select
+
+* Easier Selection::
+* Actions::
+* A spiral around the center.: A spiral around the center. 
+* Two ways of navigating::
+* Recent order::
+* Two ways of filtering.: Two ways of filtering. 
+* Auto-Select::
+* Setting up grid-select::
+* Three Faces::
+* Using grid-select::
+* Continue::
+* List Order::
+* Posframe.: Posframe. 
+* Some simple Examples::
+* Font faces.: Font faces. 
+* Actions: Actions (1). 
+* Functions to use.: Functions to use. 
+* Summary::
+
+Two ways of filtering.
+
+* An Example::
+
+List Order
+
+* Recent History Order::
+
+@end detailmenu
+@end menu
+
+@node Grid Select
+@chapter Grid Select
+
+Grid-select - an item selection interface
+
+An alternative UI to a select list, Inspired by @uref{https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html, Xmonad's Grid-Select}.
+
+@menu
+* Easier Selection::
+* Actions::
+* A spiral around the center.: A spiral around the center. 
+* Two ways of navigating::
+* Recent order::
+* Two ways of filtering.: Two ways of filtering. 
+* Auto-Select::
+* Setting up grid-select::
+* Three Faces::
+* Using grid-select::
+* Continue::
+* List Order::
+* Posframe.: Posframe. 
+* Some simple Examples::
+* Font faces.: Font faces. 
+* Actions: Actions (1). 
+* Functions to use.: Functions to use. 
+* Summary::
+@end menu
+
+@node Easier Selection
+@section Easier Selection
+
+A select list can sometimes be not so friendly, not so easy to read,
+It can be over to the side, it can show more than I want and less than
+I want all at the same time. 
+
+Select grid is just a different way of finding the thing you want. It is
+simple and anything you want is just a couple of keysrokes away. You can
+see everything at once, and it is all centered around where your cursor
+is.
+
+@node Actions
+@section Actions
+
+Your choices can have actions.
+
+@node A spiral around the center
+@section A spiral around the center.
+
+Select grid works by starting at the center with the first item, and
+then going around that center in a spiral filling the grid as it needs.
+If the number of items is a perfect square, you will get a square grid.
+This happens at 9, 25, 49, 81, etc. The grids are always odd, so there is
+always a center where your cursor begins. Most of the time the grid
+resembles a diamond as the last cells to fill in are the corners which
+are the furthest away.
+
+@node Two ways of navigating
+@section Two ways of navigating
+
+Filtering  and moving.
+
+The goal is to navigate to your choice as quickly and easily as possible.
+The obvious choice is that you may use the arrow keys to move around the
+grid and type @samp{Enter} to make your selection. @samp{Escape} and @samp{C-g} aborts the selection.
+You may also type characters which will filter the choices creating a smaller
+spiral. You may then move and select or type another letter or two to
+bring your choice to the center.
+
+@node Recent order
+@section Recent order
+
+Any grid-select can have items ordered by recent selection. This causes
+the things you want to always be close to the center. It is easy to turn on
+and off. Some grids are better if the order doesn't change.
+
+@node Two ways of filtering
+@section Two ways of filtering.
+
+The default way of filtering is with an single character. The behavior
+can be changed with the variable @samp{grid-select-accumulate-filter-string}.
+
+Each successive letter narrows the choices, but the list is filtered
+with a growing string of letters which only matches if the string
+created by them exists within the choices.
+
+The second way, The filter does not accumulate. The first letter narrows
+the selection, and another letter will narrow it again. This is a bit
+like @samp{orderless}, the letters do not need to be next to each other to
+match. 
+
+@menu
+* An Example::
+@end menu
+
+@node An Example
+@subsection An Example
+
+With a list @samp{'(messages items foo bar baz)}, 
+typing an 'e'. Both methods would narrow the list to @samp{'messages items'}.
+
+With accumulation on, then typing an s would narrow it to 'messages'.
+With accumulation off,  it would continue to match both. It can also
+be advantageous.  
+
+In either case, @samp{backspace} results in returning to the previous selection
+of choices.
+
+@node Auto-Select
+@section Auto-Select
+
+Auto-select can be turned on or off by default and on or off with a keyword.
+If it is on, Then, if the item list has a length of 1 and that item is not nil,
+the item will be returned as the choice and appropriate actions will
+occur. This eliminates needing to type [Return] to make a selection.
+
+@node Setting up grid-select
+@section Setting up grid-select
+
+To use grid-select ensure it is in your load-path and require it.
+
+If you prefer buffers to posframe you can turn posframe off with
+the variable @samp{grid-select-use-posframe} which defaults to @samp{t}.
+
+@lisp
+(require 'grid-select)
+
+(setq grid-select-use-posframe nil)
+
+@end lisp
+
+Depending on your prefrences, you may wish to set the variable
+@samp{grid-select-accumulate-filter-string} to t. This changes the filtering of
+the choices to use an accumulating filter string for each subsequent
+filter. The default is nil, which searches each narrowed item list with
+a single character.
+
+@lisp
+(setq grid-select-accumulate-filter-string t)
+@end lisp
+
+Another setting you may or may not like is @strong{Auto-Select}. It can be turned on by
+default or with a keyword on the grid-select call. This setting is off by default.
+I recommend trying it, it removes typing [Return] a lot.  With good names with
+some unique letters to group them and identify them this can be amazingly efficient.
+
+When on, and the item select list is filtered down to one not nil item, the item is
+chosen automatically.
+
+@lisp
+(setq grid-select-auto-select nil)
+@end lisp
+
+@node Three Faces
+@section Three Faces
+
+Grid select has three faces that can be set to whatever you like. There
+are settings for them. There are just a few faces supplied that should
+work for light and dark themes.
+
+You can also pass faces to @samp{grid-select} when you invoke it so it is easy
+to create grids that look very different from one another according to
+use.
+
+@itemize
+@item
+@samp{grid-select-grid-face} is for all the cells with values. The
+@item
+@samp{grid-select-current-face} is for the current cell.
+@item
+@samp{grid-select-empty-face} is for the empty cells.
+@end itemize
+
+The empty face tends to work best if it's just the default so that it
+remains invisible. If you play with @samp{:height} you will need a face that
+matches the others or the grid becomes not very grid-like.
+
+@lisp
+(setq grid-select-grid-face <my defface>)
+(setq grid-select-current-face <my highlighted face>)
+(setq grid-select-empty-face   <my invisible face>)
+@end lisp
+
+You may also wish to change the column width, and faces for a specific use.  
+
+@lisp
+     (grid-select :items my-list
+                  :column-width 12
+                  :grid-face 'my-grid-face
+                  :current-face 'my-current-face
+                  :empty-face 'my-empty-face))
+@end lisp
+
+@node Using grid-select
+@section Using grid-select
+
+There is only one function @samp{grid-select}.  It will use either @samp{grid-select-buffer} or
+@samp{grid-select-posframe} according to your settings, what you ask for or if you
+are in a terminal.
+
+@samp{grid-select} takes multiple keywords. At a minimum it needs @samp{:items} and/or @samp{:action-list}.
+The rest is related to behavior or appearance.
+
+@itemize
+@item
+@samp{:items}                A simple list of strings or symbols
+@item
+@samp{:action}               A function to call with the choice.
+@item
+@samp{:action-list}         An alist of strings or symbols paired with functions.
+@item
+@samp{:history-key}       A keyword to use to categorize history entries.
+@item
+@samp{:current-item}     The current active item that will be in the list, ie, buffer-name.
+@item
+@samp{:column-width}   The column width of the table.
+@item
+@samp{:grid-face}            The face for grid values.
+@item
+@samp{:current-face}       The face for the current selection.
+@item
+@samp{:empty-face}        The face to use on empty-cells.
+@item
+@samp{:posframe}           Use posframe if > 0,  turn it off if < 1.
+@item
+@samp{:auto-select}        Auto-select if > 0,  turn it off if < 1.
+@item
+@samp{:continue}            A recursive grid-select for actions.
+@end itemize
+
+Any can be set or nil. The defaults will be used accordingly. @samp{:Posframe}
+greater than 0 will result in a posframe grid while 0 or less will
+give a buffer grid.  The same rules apply to @samp{:auto-select}.
+
+@node Continue
+@section Continue
+
+Continue is an internal recursion for grid selects that do repeatable actions.
+As long as the choice was an action, it will continue to go.
+
+Continue preserves the item list, so it does not change, It does maintain
+the item-list stack so that the grid does not change shape with each recursion.
+The original item-list is stored in @samp{grid-select-item-list-stack}, and continues
+to stay there for the duration of the grid-select instance.
+
+This does not work for actions like @samp{kill-buffer} which actually require that the
+item list be modified.  For those types of applications the recursion should be
+done externally to grid-select.
+
+@node List Order
+@section List Order
+
+List order is important, Select grid will start at the center and work
+outward so the most frequently desired items should be at the top of
+your list.  The first item will always be at the center under your cursor.
+
+@menu
+* Recent History Order::
+@end menu
+
+@node Recent History Order
+@subsection Recent History Order
+
+If a @samp{:history-key} is given, grid select will add entries with that key to
+it's history file.  The lists presented will be reordered in accordance with
+the order of the history file.  Additionally, if the @samp{:current-item} is provided
+grid-select will ensure that it is not at the top of the list. The current-item
+might be the return values from @samp{buffer-name} or @samp{persp-curr-name} for instance.
+
+The history functionality is stupid simple. Entries go into the history variable
+as a cons with the history-key and the selected choice. The list is written to
+a @samp{.el} file.  It is continually uniqified and limited in size.  All of which are
+variables which can be set.  The file is saved in \='emacs-user-directory\='.
+In all the use it has had, it has hardly grown. I'm always visiting the same
+places and doing the same things. I think it will take it a long time to grow.
+The next set of projects will grow it a bit more.
+
+Finding the history for a given @samp{history-key} is just a filter on the list.  It
+could be done a few different and probably better ways, but this was super
+simple to get it started.
+
+@example
+(setq grid-select-history-size 1000)
+
+(setq grid-select-history-file-name "grid-select-history.el")
+@end example
+
+@node Posframe
+@section Posframe.
+
+The variable @samp{grid-select-use-posframe} defaults to true. If you like
+posframe that is all fine, even if you use a TUI every now and then.
+Posframe does not work in Terminal mode but @samp{grid-select} detects that and
+does the right thing.
+
+@samp{Grid-select} will call @samp{grid-select-buffer} or @samp{grid-select-posframe} as
+needed or as you wish.
+
+@node Some simple Examples
+@section Some simple Examples
+
+Using grid select can be quite simple, here are some basics.
+All of these simply return a value.
+
+@lisp
+(setq my-list
+      '(one two three four five six seven eight nine ten eleven twelve thirteen))
+
+(setq my-file-buffers
+      (thread-last (buffer-list)
+                   (mapcar #'(lambda (buf)
+                               (if (buffer-file-name buf)
+                                   (buffer-name buf))))
+                   (delete nil)))
+      
+(grid-select :items my-list)
+
+;; change the column width.
+(grid-select :items my-list
+             :column-width 10)
+
+;; Turn off posframe.
+(grid-select :items my-list
+             :posframe -1)
+
+;;; Create a buffer selection with recent history order.
+(grid-select :items  my-file-buffers
+             :column-width 26
+             :history-key :buffer
+             :current-item (buffer-name))
+@end lisp
+
+@node Font faces
+@section Font faces.
+
+There are several font face sets defined. There are the original two
+defaults plus two warning face sets of different sizes. Plus the faces
+used by @samp{gs-fun} for buffer switching, and two more faces used by
+@samp{pers-topics} for perspective switching and selection of topics or topic
+templates. They work for me, but I'm sure they could be better. The
+default face comes in two sizes, one with the default font height and
+one with a font height of 1.4. The buffer faces are set to a size of
+1.2. The two sizes of warning face sets are used by @samp{gs-fun-kill-buffer}
+and @samp{persp-topics-persp-kill}.  The default face is the default font size
+whatever that might be.
+
+All of these are set through their respective variables, so they can be
+changed as you wish. Grid-select also accepts the 3 fonts as optional
+parameters so they can also be changed as you wish.
+
+I'm sure there will be more font face sets, but this is a start.
+
+@node Actions (1)
+@section Actions
+
+Grid select takes an @samp{:action} function to be called when a choice is
+made.
+
+It also takes an @samp{:action-list} which is an alist of keywords and
+functions.
+
+If given @samp{:items}, @samp{:action} and @samp{:action-list} it will add the action-list
+keywords to the item list after it is ordered by most recent use if a
+@samp{"history-key} is provided. If an item from the @samp{:action-list} is chosen, it
+will call that function. If not it will call the @samp{:action} function if
+there is one.
+
+In all cases it returns the choice.
+
+There are multiple examples of this in @uref{https://codeberg.org/ZeniesQis/gs-fun.git, my gs-fun package} and also in
+@uref{https://codeberg.org/ZeniesQis/persp-topics.git, my persp-topics project.}  Here is a funny one with just an @samp{:action list}.
+
+@lisp
+(defun gs-fun-windows ()
+  "A grid-select to split, balance and delete windows.
+Uses \='grid-select-actions\=' instead of grid-select."
+  (interactive)
+  (let ((action-list '((balance . balance-windows)
+                       (split-right . split-window-right)
+                       (split-below . split-window-below)
+                       (delete-others . delete-other-windows)
+                       (delete . delete-window))))
+    
+    (grid-select :action-list action-list
+                 :grid-face 'grid-select-grid-faceL
+                 :current-face 'grid-select-current-faceL
+                 :empty-face'grid-select-empty-faceL)))
+@end lisp
+
+Here are some more examples using items, action and action-list
+
+The function @samp{persp-topics-persp-kill} is recursive, it will continue to present
+selections until it is cancelled.  This makes it easy clean up your perspectives.
+
+The function @samp{gs-fun-kill-buffers} works similarly for cleaning up buffers.  Both
+functions use a warning face set, which is obviously cautionary.
+
+@lisp
+(defvar persp-topics-persp-switch-action-list
+                                  '((Topics! . persp-topics-select-and-go)
+                                    (Quick! . persp-topics-quick-topic)
+                                    (Kill! . persp-topics-persp-kill))
+  "The action list to append to the persp-topics-persp-switch grid-select.
+        The Key values here will be shown along with the active perspective names
+        and will call the functions given if chosen.")
+
+(defun persp-topics-persp-switch ()
+  "The same as persp-switch but with defineable actions.
+By default the actions are Topics, Quick and Kill. This makes it easy to
+select a topic and go, create a new quick topic or kill a perspective
+you are done with."
+  (interactive)
+  (message "Switch Perspectives.")
+  (grid-select :items  (persp-names)
+               :action 'persp-switch
+               :action-list persp-topics-persp-switch-action-list
+               :column-width persp-topics-ps-column-width
+               :history-key :persp
+               :current-item (persp-current-name)
+               :grid-face persp-topics-ps-grid-face
+               :current-face persp-topics-ps-current-face
+               :empty-face persp-topics-ps-empty-face))
+
+
+(defun persp-topics-persp-kill ()
+  "A recursive function to select and kill perspectives."
+  (interactive)
+  (message "Kill perspectives.")
+  (when  (grid-select :items (persp-names)
+                      :action 'persp-kill
+                      :column-width persp-topics-ps-column-width
+                      :grid-face persp-topics-ps-grid-warning-face
+                      :current-face persp-topics-ps-current-warning-face
+                      :empty-face persp-topics-ps-empty-warning-face)
+    (persp-topics-persp-kill)))
+@end lisp
+
+@node Functions to use
+@section Functions to use.
+
+There is only one function. I hope you like it.
+
+@itemize
+@item
+@samp{grid-select}
+@end itemize
+
+@node Summary
+@section Summary
+
+As it is, grid-select works very nicely and I'm very happy with it. I
+never imagined it would turn out so nice. It is very similar to Xmonad's
+grid-select, Maybe better with the most recent behaviors added.
+
+If a UI person would like to create a set of font faces for grid select
+That would be truly wonderous. I think that one of the biggest
+improvements would be a set of font faces with accessibility in mind. I
+continue to experiment and create new ones, but I'm no expert at it, I
+go a little bit by hasard.
+
+I've looked at trying to use @samp{Consult} as a backend but the best way for
+that to happen is to integrate grid-select into completing read. I don't think
+that will work, or is necessary. I may just
+need to connect to the @samp{Consult} sources and write my own @samp{with-preview}
+type thing.
+
+Through out the development of grid-select I have been developing
+@samp{persp-topics} and @samp{gs-fun}.  Both projects have driven the development
+of grid-select further than I could have imagined. Both have evolved
+along side grid-select and have some very nice examples of using it.
+
+GS-fun is a sort of incubator project for grid-select and can be  found @uref{https://codeberg.org/ZeniesQis/gs-fun.git, here}.
+My @uref{https:/codeberg.org/ZeniesQis/persp-topics.git, persp-topics} project uses grid-select also and is the primary reason
+that I wrote Grid-select in the first place.
+
+I will happily accept ideas, suggestions and contributions.
+
+I hope you enjoy this package as much as I do.
+Have fun.
+
+Zenie
+
+@bye

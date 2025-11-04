@@ -2,12 +2,12 @@
 
  Grid-select - an item selection interface
 
-An alternative UI to a select list, inspired by Xmonad's Grid-select.
+An alternative UI to a select list, Inspired by [[https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html][Xmonad's Grid-Select]].
 
 ** Easier Selection
 
  A select list can sometimes be not so friendly, not so easy to read,
- It can be over to the side, it can show more than I want and less that
+ It can be over to the side, it can show more than I want and less than
  I want all at the same time. 
 
 Select grid is just a different way of finding the thing you want. It is
@@ -43,7 +43,7 @@ bring your choice to the center.
 ** Recent order
 
 Any grid-select can have items ordered by recent selection. This causes
-the things you want always be close to the center. It is easy to turn on
+the things you want to always be close to the center. It is easy to turn on
 and off. Some grids are better if the order doesn't change.
 
 ** Two ways of filtering.
