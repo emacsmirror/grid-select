@@ -1309,7 +1309,7 @@ fall out when getting the list ordered by most recent."
 ;; used by gs-fun-kill-buffers and persp-topics-persp-kill
 
 (defface grid-select-current-warning-face
-  '((((background dark)) (:foreground red
+  '((((background dark)) (:foreground "red"
                           :background "#555532323333"
                           :weight extra-bold
                           :height 1.2))
@@ -1319,12 +1319,12 @@ fall out when getting the list ordered by most recent."
 
 (defface grid-select-grid-warning-face
   '( (((class color) (min-colors 88) (background light))
-      :foreground yellow
+      :foreground "yellow"
       :background "#ddddff"
       :weight bold
       :height 1.2)
      (((class color) (min-colors 88) (background dark))
-      :foreground yellow
+      :foreground "yellow"
       :weight bold
       :background "#440000"
       :height 1.2))
@@ -1339,7 +1339,7 @@ fall out when getting the list ordered by most recent."
 ;; larger font used by persp-topics-persp-kill
 
 (defface grid-select-current-warning-faceL
-  '((((background dark)) (:foreground red
+  '((((background dark)) (:foreground "red"
                           :background "#555532323333"
                           :weight extra-bold
                           :height 1.4))
@@ -1349,12 +1349,12 @@ fall out when getting the list ordered by most recent."
 
 (defface grid-select-grid-warning-faceL
   '( (((class color) (min-colors 88) (background light))
-      :foreground yellow
+      :foreground "yellow"
       :weight bold
       :background "#ddddff"
       :height 1.4)
      (((class color) (min-colors 88) (background dark))
-      :foreground yellow
+      :foreground "yellow"
       :weight bold
       :background "#440000"
       :height 1.4))
