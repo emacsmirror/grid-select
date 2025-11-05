@@ -1309,7 +1309,7 @@ fall out when getting the list ordered by most recent."
 ;; used by gs-fun-kill-buffers and persp-topics-persp-kill
 
 (defface grid-select-current-warning-face
-  '((((background dark)) (:foreground error
+  '((((background dark)) (:foreground red
                           :background "#555532323333"
                           :weight extra-bold
                           :height 1.2))
