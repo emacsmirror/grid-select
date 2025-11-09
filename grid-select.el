@@ -489,7 +489,7 @@ the work-around."
 (defun grid-select-format-entries ()
   "Make a list of ids and fields in the tabulated list format."
   (let ((row-range (1- (length grid-select-current-matrix))))
-    (mapcar 'grid-select-format-row
+    (mapcar #'grid-select-format-row
             (grid-select-range 0 row-range))))
 
 
@@ -619,37 +619,41 @@ SIZE indicates the desired size over the calculated size."
 An alternative to select lists. Provides a selection list as a grid
 and returns the choice.
 
-ITEMS is a list of strings or symbols to choose from.
-ITEMS may be nil, if an ACTION-LIST is provided. If neither
-are provided `grid-select' does nothing.
-ACTION is a function to call with choice.
-ACTION-LIST is an alist of key values in a cons, where the values are functions
-that take no arguments.
+ITEMS is a list of strings or symbols to choose from. ITEMS may be nil,
+if an ACTION-LIST is provided. If neither are provided `grid-select'
+does nothing. ACTION is a function to call with choice.
+
+ACTION-LIST is an alist of key values in a cons, where the values are
+functions that take no arguments.
 
 The keys in the ACTION-LIST will be appended to the item-list. This will
-cause them to always be on the outer edges of the `grid-select'.
-When chosen the function associated with the key will be called.
-If there is no match in the action-list, and there is an ACTION function
-defined, it will be called with the value of the selection. In all cases
-the choice is returned.
+cause them to always be on the outer edges of the `grid-select'. When
+chosen the function associated with the key will be called. If there is
+no match in the action-list, and there is an ACTION function defined, it
+will be called with the value of the selection. In all cases the choice
+is returned.
  
 Use COLUMN-WIDTH if given.
-GRID-FACE, CURRENT-FACE and EMPTY-FACE will
-over-ride the default faces.
-POSFRAME overides the setting in \='grid-select-use-posframe\='.
-If it is greater than 0 a posframe will be used, if 0 or less a buffer will
-be displayed.
+
+GRID-FACE, CURRENT-FACE and EMPTY-FACE will over-ride the default faces.
+
+POSFRAME overides the setting in \='grid-select-use-posframe\='. If it is greater
+than 0 a posframe will be used, if 0 or less a buffer will be displayed.
+
 HISTORY KEY is a key to use for values when saving selection history and
-ordering items in recently selected order. If no key is specified no history
-is kept and Items will be given in their original order.
+ordering items in recently selected order. If no key is specified no
+history is kept and Items will be given in their original order.
+
 CURRENT-ITEM is the value of the currently used item in the select-list.
 For buffers that would be the buffer name of the current buffer.
 Or the `persp-name' of the current perspective for instance.
-AUTO-SELECT true causes `grid-select' to automatically select the last item if
-filtering has reduced it to one non-nil item.
-CONTINUE true causes grid select continue listening for input if a selection
-has an action. If there is no action, `grid-select' returns the choice. Otherwise
-grid select continues until cancelled."
+
+AUTO-SELECT true causes `grid-select' to automatically select the last
+item if filtering has reduced it to one non-nil item.
+
+CONTINUE true causes grid select continue listening for input if a
+selection has an action. If there is no action, `grid-select' returns
+the choice. Otherwise grid select continues until cancelled."
   (interactive)
   (let* ((items (or items '()))
          (items (grid-select-recent-list-order items history-key current-item))
@@ -676,9 +680,9 @@ ACTION-LIST is the list of actions and their keys.  HISTORY-KEY is
 the key to save the choice under.
 
 If the choice is found in the action-list the function will be called.
-otherwise if there is an action function that will be called.
-If there is a history-key the choice will be saved in history.
-Returns t if an action was called and nil otherwise."
+otherwise if there is an action function that will be called. If there
+is a history-key the choice will be saved in history. Returns t if an
+action was called and nil otherwise."
   
   (lambda (choice)
     (if choice
@@ -710,9 +714,9 @@ Returns t if an action was called and nil otherwise."
   "Handle calls to create a selection grid using ITEMS.
 Uses process-choice-fn to handle actions and saving of choice history.
 
-If CONTINUE is true, recurses until the choice is not, or there was
-no action. The new item list is popped from the stack. Read-keys pushed
-the last selection list on the stack before terminating.
+If CONTINUE is true, recurses until the choice is not, or there was no
+action. The new item list is popped from the stack. Read-keys pushed the
+last selection list on the stack before terminating.
 
 SIZE is used to force or keep a grid size.
 
@@ -722,8 +726,8 @@ size as the last table.
 
 This gives the appearance of `grid-select' saving state.
 
-See the doc for `grid-select' function for explanations of
-COLUMN-WIDTH, GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
+See the doc for `grid-select' function for explanations of COLUMN-WIDTH,
+GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
   
   (let* ((choice (grid-select--grid-select items
                                 :column-width column-width
@@ -779,8 +783,9 @@ COLUMN-WIDTH, GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
 ;; doesn't work...
 (defun grid-select-funcall-with-frame (buffer function args)
   "Check for posframe and switch frames for the action.
-Argument BUFFER is an attempt to execute actions within the current buffer when posframe remains active.
-Argument FUNCTION The function to call with ARGS."
+Argument BUFFER is an attempt to execute actions within the current
+buffer when posframe remains active. Argument FUNCTION The function
+to call with ARGS."
 
   (message "funcall: posframe %s\n current buffer: %s\n"
            (framep posframe--frame) (current-buffer))
@@ -862,8 +867,9 @@ a numeric choice so that the option can also turn it off."
 (defun grid-select-buffer (items &optional column-width size)
   "Create a buffer and make the grid.
 ITEMS are arranged within the grid from the center outward.
-The COLUMN-WIDTH for the table may also be specified.
-Optional argument SIZE is to over-ride the calculated size of the grid."
+
+The COLUMN-WIDTH for the table may also be specified. Optional
+argument SIZE is to over-ride the calculated size of the grid."
   (switch-to-buffer grid-select-buffer)
   (grid-select-make-table items column-width size)
   (grid-select-mode))
@@ -871,8 +877,9 @@ Optional argument SIZE is to over-ride the calculated size of the grid."
 (defun grid-select-posframe (items &optional column-width size)
   "Create a buffer and make the grid in a posframe.
 ITEMS are arranged within the grid from the center outward.
-The COLUMN-WIDTH for the table may also be specified.
-Optional argument SIZE is to over-ride the calculated size of the grid."
+
+The COLUMN-WIDTH for the table may also be specified. Optional
+argument SIZE is to over-ride the calculated size of the grid."
 
   (when (posframe-workable-p)
     
@@ -893,11 +900,10 @@ Optional argument SIZE is to over-ride the calculated size of the grid."
 (defun grid-select-read-keys (items &optional filter-string keep-item-stack)
   "Read keyboard events and do the right things.
 ITEMS and FILTER-STRING are used to re-render when filtering is used.
-Arrow keys, Return and Escape or Ctrl-g to move and choose
-and cancel.
+Arrow keys, Return and Escape or Ctrl-g to move and choose and cancel.
 
-KEEP-ITEM-STACK is used for recursive select-grids or read-keys.
-It so that they can maintain the state of the item-list stack across calls.
+KEEP-ITEM-STACK is used for recursive select-grids or read-keys. It so
+that they can maintain the state of the item-list stack across calls.
 
 Characters typed append to a FILTER-STRING which causes the table
 to be filtered and re-rendered. Backspace shortens the FILTER-STRING
@@ -989,8 +995,8 @@ the `grid-select' is cancelled."
 
 (defun grid-select-terminate-read (choice items)
   "Save the last ITEMS list as needed, kill the buffer, return CHOICE.
-Only save if there is more than one item and the length of the top list
-on the stack is different from the current item-list.
+Only save if there is more than one item and the length of the top
+list on the stack is different from the current item-list.
 
 ie. someone filtered, and then arrowed to a selection."
   (when (and (< 1 (length items))
@@ -1008,9 +1014,8 @@ ie. someone filtered, and then arrowed to a selection."
 
 (defun grid-select-filter (item-list filter)
   "Filter a ITEM-LIST using a FILTER string.
-if an item has the FILTER substring in it,
-it will remain in the list. Ensures that the values are strings
-when it searches them."
+if an item has the FILTER substring in it, it will remain in the
+list. Ensures that the values are strings when it searches them."
   (if filter
       (delete nil
               (mapcar (lambda (x)
@@ -1055,8 +1060,8 @@ if MOVED or the ITEMS are not the same as the NEW-ITEMS."
 
 (defun grid-select-ordered-intersection (olist test-list)
   "Return a list that is the intersection of the two lists.
-Returns the same order as the OLIST. Tests each entry of OLIST against
-the contents of TEST-LIST."
+Returns the same order as the OLIST. Tests each entry of OLIST
+against the contents of TEST-LIST."
   (delete nil
           (mapcar (lambda (x)
                     (grid-select-some-intersection-pred x test-list))
@@ -1075,7 +1080,7 @@ Argument CONS-LIST is a list of cons to be printed with values quoted."
   (concat
    (format
     "(setq %s \n'(" name)
-   (mapconcat 'grid-select-format-cons cons-list)
+   (mapconcat #'grid-select-format-cons cons-list)
    "\n))\n\n"))
 
 (defun grid-select-persist-history (var-name history file-name size)
