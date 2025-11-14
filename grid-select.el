@@ -659,7 +659,8 @@ the choice. Otherwise grid select continues until cancelled."
          (items (grid-select-recent-list-order items history-key current-item))
          (action-list (or action-list '()))
          (all-items (append items (map-keys action-list)))
-         (choice-fn (grid-select-create-process-choice-fn action action-list history-key)))
+         (choice-fn (grid-select-create-process-choice-fn
+                     action action-list history-key)))
 
     (when (< 0 (length all-items))
       (grid-select--process-grid-select all-items
@@ -1375,7 +1376,7 @@ fall out when getting the list ordered by most recent."
 ;; used by gs-fun for buffer switching
 
 (defface grid-select-current-face1
-  '((((background dark)) (:background "#224422"
+  '((((background dark)) (:background "#336633"
                           :foreground "goldenrod"
                           :weight extra-bold
                           :height 1.2))
@@ -1388,7 +1389,7 @@ fall out when getting the list ordered by most recent."
       :background "#ddddff"
       :height 1.2)
      (((class color) (min-colors 88) (background dark))
-      :background "#112211"
+      :background "#224422"
       :foreground "wheat"
       :height 1.2))
   "Face (Larger) used for cell values in Grid-select."
