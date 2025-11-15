@@ -613,7 +613,8 @@ SIZE indicates the desired size over the calculated size."
                             history-key
                             current-item
                             auto-select
-                            continue)
+                            continue
+                            use-completing-read)
   
   "Grid-select, to create a selection grid.
 An alternative to select lists. Provides a selection list as a grid
@@ -636,6 +637,9 @@ is returned.
 Use COLUMN-WIDTH if given.
 
 GRID-FACE, CURRENT-FACE and EMPTY-FACE will over-ride the default faces.
+
+USE-COMPLETING-READ says to use completing read to present the lists instead
+of using a grid.
 
 POSFRAME overides the setting in \='grid-select-use-posframe\='. If it is greater
 than 0 a posframe will be used, if 0 or less a buffer will be displayed.
@@ -671,7 +675,8 @@ the choice. Otherwise grid select continues until cancelled."
                              :posframe posframe
                              :auto-select auto-select
                              :continue continue
-                             :process-choice-fn choice-fn))))
+                             :process-choice-fn choice-fn
+                             :use-completing-read use-completing-read))))
 
 (defun grid-select-create-process-choice-fn (action action-list history-key)
   "Create a lambda function which takes a selection and processes it.
@@ -711,9 +716,14 @@ action was called and nil otherwise."
                                        posframe auto-select continue
                                        process-choice-fn
                                        keep-item-stack
-                                       size)
+                                       size
+                                       use-completing-read)
+  
   "Handle calls to create a selection grid using ITEMS.
 Uses process-choice-fn to handle actions and saving of choice history.
+
+USE-COMPLETING read says to use completing read to present the lists
+instead of using a grid.
 
 If CONTINUE is true, recurses until the choice is not, or there was no
 action. The new item list is popped from the stack. Read-keys pushed the
@@ -730,16 +740,17 @@ This gives the appearance of `grid-select' saving state.
 See the doc for `grid-select' function for explanations of COLUMN-WIDTH,
 GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
   
-  (let* ((choice (grid-select--grid-select items
-                                :column-width column-width
-                                :grid-face grid-face
-                                :current-face current-face
-                                :empty-face empty-face
-                                :posframe posframe
-                                :auto-select auto-select
-                                :size size
-                                :keep-item-stack keep-item-stack))
-         
+  (let* ((choice (if use-completing-read
+                     (select-grid--list-select items)
+                   (grid-select--grid-select items
+                                  :column-width column-width
+                                  :grid-face grid-face
+                                  :current-face current-face
+                                  :empty-face empty-face
+                                  :posframe posframe
+                                  :auto-select auto-select
+                                  :size size
+                                  :keep-item-stack keep-item-stack)))
          
          ;; I was hoping I could focus the correct buffer/window/frame.
          ;; then return to the posframe.  But it's complicated even when
@@ -771,31 +782,15 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
                              :posframe posframe
                              :auto-select auto-select
                              :continue continue
-                             :process-choice-fn process-choice-fn))
+                             :process-choice-fn process-choice-fn
+                             :use-completing-read use-completing-read))
      
      (t (grid-select-terminate-grid choice)))))
 
-  (defun grid-select-terminate-grid (choice)
-    "kill the buffer and return the choice"
-    ;; (kill-buffer)
-    choice)
-
-
-;; doesn't work...
-(defun grid-select-funcall-with-frame (buffer function args)
-  "Check for posframe and switch frames for the action.
-Argument BUFFER is an attempt to execute actions within the current
-buffer when posframe remains active. Argument FUNCTION The function
-to call with ARGS."
-
-  (message "funcall: posframe %s\n current buffer: %s\n"
-           (framep posframe--frame) (current-buffer))
-  (if (framep posframe--frame)
-      (with-current-buffer buffer
-        (with-selected-frame (frame-parent)
-          (funcall function args)))
-    (funcall function args)))
-
+(defun grid-select-terminate-grid (choice)
+  "Kill the buffer and return the CHOICE."
+  ;; (kill-buffer)
+  choice)
 
 (cl-defun grid-select--grid-select (items &key column-width
                                grid-face current-face empty-face
@@ -839,7 +834,6 @@ called or nil if there was no action."
          (kill-buffer grid-select-buffer))
 
     (with-current-buffer (get-buffer-create grid-select-buffer)
-      
       (erase-buffer)
       
       (setq-local grid-select-grid-face grid-face)
@@ -852,6 +846,13 @@ called or nil if there was no action."
         (grid-select-buffer items column-width size))
       
       (grid-select-read-keys items nil keep-item-stack))))
+
+(defun grid-select--list-select (items)
+  "Use completing read instead of `grid-select'.
+
+ITEMS will be listed as usual by completing read."
+  (interactive)
+  (intern (completing-read "" items nil t)))
 
 (defun grid-select-possibool (possible-bool)
   "Test when someone gives a POSSIBLE-BOOL.

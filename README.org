@@ -1,6 +1,6 @@
 * Grid Select
 
- Grid-select - an item selection interface
+ Grid-select - an item selection interface, completions and more.
 
 An alternative UI to a select list, Inspired by [[https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html][Xmonad's Grid-Select]].
 
@@ -171,6 +171,7 @@ The rest is related to behavior or appearance.
   - =:posframe=           Use posframe if > 0,  turn it off if < 1.
   - =:auto-select=        Auto-select if > 0,  turn it off if < 1.
   - =:continue=            A recursive grid-select for actions.
+  - =:use-completing-read=  This turns off the grid and uses completing-read.
     
  Any can be set or nil. The defaults will be used accordingly. =:Posframe=
  greater than 0 will result in a posframe grid while 0 or less will
