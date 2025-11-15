@@ -4,7 +4,7 @@
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
 ;; Package-Requires: ((emacs "29.1") (posframe "1.0") (f "0.21.0"))
-;; Keywords: convenience
+;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
 ;; Version: 0.1
 ;; SPDX-License-Identifier: GPL-2.0-or-later
@@ -1376,7 +1376,7 @@ fall out when getting the list ordered by most recent."
 ;; used by gs-fun for buffer switching
 
 (defface grid-select-current-face1
-  '((((background dark)) (:background "#336633"
+  '((((background dark)) (:background "#264426"
                           :foreground "goldenrod"
                           :weight extra-bold
                           :height 1.2))
@@ -1389,7 +1389,7 @@ fall out when getting the list ordered by most recent."
       :background "#ddddff"
       :height 1.2)
      (((class color) (min-colors 88) (background dark))
-      :background "#224422"
+      :background "#226022"
       :foreground "wheat"
       :height 1.2))
   "Face (Larger) used for cell values in Grid-select."
