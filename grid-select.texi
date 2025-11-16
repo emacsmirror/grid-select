@@ -65,7 +65,7 @@ List Order
 @node Grid Select
 @chapter Grid Select
 
-Grid-select - an item selection interface
+Grid-select - an item selection interface, completions and more.
 
 An alternative UI to a select list, Inspired by @uref{https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html, Xmonad's Grid-Select}.
 
@@ -289,6 +289,8 @@ The rest is related to behavior or appearance.
 @samp{:auto-select}        Auto-select if > 0,  turn it off if < 1.
 @item
 @samp{:continue}            A recursive grid-select for actions.
+@item
+@samp{:use-completing-read}  This turns off the grid and uses completing-read.
 @end itemize
 
 Any can be set or nil. The defaults will be used accordingly. @samp{:Posframe}
