@@ -369,6 +369,12 @@ you are done with."
     (persp-topics-persp-kill)))
 #+end_src
 
+*** Modifying action lists
+
+It is sometimes convenient to add your own actions to an action list.
+There is  function provided to make this easy. =grid-select-insure-action=
+takes an action-list and an action cons and adds the action to the list
+if it is not already present.  It simply returns the action-list.
 
 ** Functions to use.
 

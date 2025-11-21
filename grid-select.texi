@@ -59,6 +59,10 @@ List Order
 
 * Recent History Order::
 
+Actions
+
+* Modifying action lists::
+
 @end detailmenu
 @end menu
 
@@ -499,6 +503,18 @@ you are done with."
                       :empty-face persp-topics-ps-empty-warning-face)
     (persp-topics-persp-kill)))
 @end lisp
+
+@menu
+* Modifying action lists::
+@end menu
+
+@node Modifying action lists
+@subsection Modifying action lists
+
+It is sometimes convenient to add your own actions to an action list.
+There is  function provided to make this easy. @samp{grid-select-insure-action}
+takes an action-list and an action cons and adds the action to the list
+if it is not already present.  It simply returns the action-list.
 
 @node Functions to use
 @section Functions to use.
