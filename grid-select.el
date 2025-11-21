@@ -257,6 +257,18 @@ The default is to increment by 1."
                 (grid-select-range new-start stop increment))
       (list start))))
 
+(defun grid-select-insure-action (action-list action)
+  "This makes sure the ACTION entry is in the ACTION-LIST.
+It appends the action item to the action-list if it does not exist.
+Returns the action list in any case."
+  (let ((action-name (car action)))
+    (if (eq 0 (length
+               (seq-filter
+                (lambda (i) (equal i action-name))
+                (map-keys action-list))))
+        (append action (list action-list))
+      action-list)))
+
 ;;---------------------------------------------------------------------
 ;; Build a sparce matrix in a spiral from the center.
 ;;---------------------------------------------------------------------
