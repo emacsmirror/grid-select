@@ -157,7 +157,7 @@
 ;;; Code:
 
 (require 'tabulated-list)
-(require 'posframe)
+;;(require 'posframe)
 (require 'map)
 (require 'f)
 
@@ -217,6 +217,14 @@ previous list of choices.")
 (defvar grid-select-history '()
   "The actual list of recent items. Most recent first.")
 
+;; Check if posframe is available. Use it if so, turn it off otherwise
+(if (package-installed-p 'posframe)
+    (progn
+      (declare-function 'posframe-workable-p "posframe.el")
+      (declare-function 'posframe-show "posframe.el")
+      (declare-function 'posframe-poshandler-frame-center "posframe.el")
+      (setq grid-select-use-posframe t))
+  (setq grid-select-use-posframe nil))
 
 ;;---------------------------------------------------------------------
 ;; Tabulated list mode.
@@ -266,7 +274,7 @@ Returns the action list in any case."
                (seq-filter
                 (lambda (i) (equal i action-name))
                 (map-keys action-list))))
-        (append action (list action-list))
+        (append (list action) action-list)
       action-list)))
 
 ;;---------------------------------------------------------------------
