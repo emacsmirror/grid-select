@@ -158,6 +158,7 @@
 
 (require 'tabulated-list)
 ;;(require 'posframe)
+(require 'cl-macs)
 (require 'map)
 (require 'f)
 
@@ -220,11 +221,31 @@ previous list of choices.")
 ;; Check if posframe is available. Use it if so, turn it off otherwise
 (if (package-installed-p 'posframe)
     (progn
+      (require 'posframe)
       (declare-function 'posframe-workable-p "posframe.el")
       (declare-function 'posframe-show "posframe.el")
       (declare-function 'posframe-poshandler-frame-center "posframe.el")
       (setq grid-select-use-posframe t))
   (setq grid-select-use-posframe nil))
+
+;; a rule for the grid-select buffer to display at the bottom.
+(add-to-list 'display-buffer-alist
+             '("\\*grid-select\\*" (display-buffer-at-bottom
+                                  display-buffer-in-previous-window
+                                  display-buffer-in-direction)
+               (body-function . select-window)
+               (window-height . (lambda (win) (fit-window-to-buffer win 30 7)))
+               (window-width .  .40)
+               ;; (preserve-size . (nil . t))
+               (direction . below)
+               (side . right)
+               (slot . 1)
+               (dedicated . t)
+               (window-parameters . ((dedicated . t)
+                                     (split-window . #'ignore)
+                                     (no-other-window . t)
+                                     (mode-line-format . none)))
+               ))
 
 ;;---------------------------------------------------------------------
 ;; Tabulated list mode.
@@ -621,7 +642,8 @@ SIZE indicates the desired size over the calculated size."
     (tabulated-list-print)
     (grid-select-move-to-center size)))
 
-;;---------------------------------------------------------------------                      ;;; The grid-select interactive functions.
+;;---------------------------------------------------------------------
+;; The grid-select interactive functions.
 ;;---------------------------------------------------------------------
 
 (cl-defun grid-select (&key items action action-list
@@ -635,7 +657,6 @@ SIZE indicates the desired size over the calculated size."
                             auto-select
                             continue
                             use-completing-read)
-  
   "Grid-select, to create a selection grid.
 An alternative to select lists. Provides a selection list as a grid
 and returns the choice.
@@ -752,8 +773,8 @@ last selection list on the stack before terminating.
 SIZE is used to force or keep a grid size.
 
 KEEP-ITEM-STACK tells the read-keys function to keep it's item-stack.
-Size is given to `grid-select--grid-select' so that the new table will be the same
-size as the last table.
+Size is given to `grid-select--grid-select' so that the new table will be the
+same size as the last table.
 
 This gives the appearance of `grid-select' saving state.
 
@@ -761,7 +782,7 @@ See the doc for `grid-select' function for explanations of COLUMN-WIDTH,
 GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
   
   (let* ((choice (if use-completing-read
-                     (select-grid--list-select items)
+                     (grid-select--list-select items)
                    (grid-select--grid-select items
                                   :column-width column-width
                                   :grid-face grid-face
@@ -892,7 +913,8 @@ ITEMS are arranged within the grid from the center outward.
 
 The COLUMN-WIDTH for the table may also be specified. Optional
 argument SIZE is to over-ride the calculated size of the grid."
-  (switch-to-buffer grid-select-buffer)
+  (display-buffer grid-select-buffer)
+  (select-window (get-buffer-window grid-select-buffer))
   (grid-select-make-table items column-width size)
   (grid-select-mode))
 
@@ -1248,8 +1270,6 @@ fall out when getting the list ordered by most recent."
 ;;  Display-buffer-alist for the buffer view of grid select.
 ;;---------------------------------------------------------------------
 
-;; I'm sure this needs attention. FIXME!!!
-;;
 ;; add to the display-buffer alist so the buffer grid-select will
 ;; choose to display at the bottom.
 (add-to-list 'display-buffer-alist
@@ -1259,20 +1279,6 @@ fall out when getting the list ordered by most recent."
                 (window-height . (lambda (win) (fit-window-to-buffer
                                            win
                                            (floor (frame-height) 5))) ))))
-
-;; ("\\*\\(?:Warnings\\|Compile-Log\\|Messages\\)\\*" ;\\|Tex Help\\|TeX errors
-;;  (display-buffer-at-bottom display-buffer-in-side-window display-buffer-in-direction)
-;;  (window-height . (lambda (win) (fit-window-to-buffer
-;;                             win
-;;                             (floor (frame-height) 5))))
-;;  (side . bottom)
-;;  (direction . below)
-;;  (slot . -5)
-;;  ;; (preserve-size . (nil . t))
-;;  (window-parameters . ((split-window . #'ignore)
-;;                        ;; (no-other-window . t)
-;;                        ;; (mode-line-format . (:eval (my/helper-window-mode-line-format)))
-;;                        )))
 
 ;;---------------------------------------------------------------------
 ;;  Faces
