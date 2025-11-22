@@ -3,11 +3,11 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (posframe "1.0") (f "0.21.0"))
+;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
 ;; Version: 0.1
-;; SPDX-License-Identifier: GPL-2.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -157,8 +157,7 @@
 ;;; Code:
 
 (require 'tabulated-list)
-;;(require 'posframe)
-(require 'cl-macs)
+(require 'cl-lib)
 (require 'map)
 (require 'f)
 
@@ -244,8 +243,7 @@ previous list of choices.")
                (window-parameters . ((dedicated . t)
                                      (split-window . #'ignore)
                                      (no-other-window . t)
-                                     (mode-line-format . none)))
-               ))
+                                     (mode-line-format . none)))))
 
 ;;---------------------------------------------------------------------
 ;; Tabulated list mode.
@@ -527,6 +525,7 @@ the work-around."
 
   (mapc (lambda (_) (tabulated-list-next-column))
         (grid-select-range 1 col)))
+
 (defun grid-select-format-entries ()
   "Make a list of ids and fields in the tabulated list format."
   (let ((row-range (1- (length grid-select-current-matrix))))
@@ -806,8 +805,6 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
          
          (processed-action (funcall process-choice-fn choice)))
 
-    ;; (message "processed-action %s" processed-action)
-    
     (cond
      ((not choice) (grid-select-terminate-grid choice))  ;; quit.
 
@@ -874,19 +871,37 @@ called or nil if there was no action."
     (and (get-buffer grid-select-buffer)
          (kill-buffer grid-select-buffer))
 
-    (with-current-buffer (get-buffer-create grid-select-buffer)
-      (erase-buffer)
-      
-      (setq-local grid-select-grid-face grid-face)
-      (setq-local grid-select-current-face current-face)
-      (setq-local grid-select-empty-face empty-face)
-      (setq-local grid-select-auto-select auto-select)
-      
-      (if use-posframe
-          (grid-select-posframe items column-width size)
-        (grid-select-buffer items column-width size))
-      
-      (grid-select-read-keys items nil keep-item-stack))))
+    (set-buffer (get-buffer-create grid-select-buffer))
+    (erase-buffer)
+    
+    ;; (set-buffer-local-toplevel-value
+    ;;  grid-select-grid-face grid-face)
+    ;; (set-buffer-local-toplevel-value
+    ;;  grid-select-current-face current-face)
+    ;; (set-buffer-local-toplevel-value
+    ;;  grid-select-empty-face empty-face)
+    ;; (set-buffer-local-toplevel-value
+    ;;  grid-select-auto-select auto-select)
+
+    (setq-local grid-select-grid-face grid-face)
+    (setq-local grid-select-current-face current-face)
+    (setq-local grid-select-empty-face empty-face)
+    (setq-local grid-select-auto-select auto-select)
+    
+    (if use-posframe
+        (grid-select-posframe items column-width size)
+      (grid-select-buffer items column-width size))
+    
+    ;; Set them again, because if its not posframe,
+    ;; They got wiped. So reset them so re-render
+    ;; will have them, when read keys loops.
+    (setq-local grid-select-grid-face grid-face)
+    (setq-local grid-select-current-face current-face)
+    (setq-local grid-select-empty-face empty-face)
+    (setq-local grid-select-default-col-width column-width)
+    (setq-local grid-select-auto-select auto-select)
+    
+    (grid-select-read-keys items nil keep-item-stack)))
 
 (defun grid-select--list-select (items)
   "Use completing read instead of `grid-select'.
@@ -913,8 +928,7 @@ ITEMS are arranged within the grid from the center outward.
 
 The COLUMN-WIDTH for the table may also be specified. Optional
 argument SIZE is to over-ride the calculated size of the grid."
-  (display-buffer grid-select-buffer)
-  (select-window (get-buffer-window grid-select-buffer))
+  (display-buffer (current-buffer))
   (grid-select-make-table items column-width size)
   (grid-select-mode))
 
@@ -1175,14 +1189,6 @@ at the beginning."
          (full-list (seq-uniq (append item-history item-list)))
          (intersection (grid-select-ordered-intersection full-list item-list))
          (recent-list (grid-select-maybe-move-first-to-last intersection current-item)))
-
-    ;;     (message "recent:\n Current buffer: %s\n Full: %s\n
-    ;; bufferlist: %s\n int: %s\n final %s\n"
-    ;;              (buffer-name)
-    ;;              full-list buffer-list
-    ;;              intersection
-    ;;              recent-list)
-
     recent-list))
 
 (defun grid-select-save-history (item key)
