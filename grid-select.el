@@ -217,13 +217,23 @@ previous list of choices.")
 (defvar grid-select-history '()
   "The actual list of recent items. Most recent first.")
 
+;; These are to avoid compiler warnings.
+;; They aren't available if posframe is not installed.
+(defvar grid-select-posframe-workable-p nil
+  "The posframe-workable-p function when posframe is installed.")
+
+(defvar grid-select-posframe-show nil
+  "The posframe-show function when posframe is installed.")
+
 ;; Check if posframe is available. Use it if so, turn it off otherwise
 (if (package-installed-p 'posframe)
     (progn
-      (require 'posframe)
       (declare-function 'posframe-workable-p "posframe.el")
       (declare-function 'posframe-show "posframe.el")
       (declare-function 'posframe-poshandler-frame-center "posframe.el")
+      ;; putting a # here causes warnings, better to treat them as symbols.
+      (setq grid-select-posframe-workable-p 'posframe-workable-p)
+      (setq grid-select-posframe-show 'posframe-show)
       (setq grid-select-use-posframe t))
   (setq grid-select-use-posframe nil))
 
@@ -874,15 +884,6 @@ called or nil if there was no action."
     (set-buffer (get-buffer-create grid-select-buffer))
     (erase-buffer)
     
-    ;; (set-buffer-local-toplevel-value
-    ;;  grid-select-grid-face grid-face)
-    ;; (set-buffer-local-toplevel-value
-    ;;  grid-select-current-face current-face)
-    ;; (set-buffer-local-toplevel-value
-    ;;  grid-select-empty-face empty-face)
-    ;; (set-buffer-local-toplevel-value
-    ;;  grid-select-auto-select auto-select)
-
     (setq-local grid-select-grid-face grid-face)
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
@@ -939,7 +940,7 @@ ITEMS are arranged within the grid from the center outward.
 The COLUMN-WIDTH for the table may also be specified. Optional
 argument SIZE is to over-ride the calculated size of the grid."
 
-  (when (posframe-workable-p)
+  (when (funcall grid-select-posframe-workable-p)  ;(posframe-workable-p)
     
     (grid-select-make-table items column-width size)
 
@@ -948,10 +949,10 @@ argument SIZE is to over-ride the calculated size of the grid."
     ;; The frame would sometimes be two narrow and cause wrapping
     ;; It was very ugly.
     (select-frame
-     (posframe-show grid-select-buffer
-                    :refresh .025
-                    :cursor nil
-                    :poshandler 'posframe-poshandler-frame-center)))
+     (funcall grid-select-posframe-show grid-select-buffer
+              :refresh .025
+              :cursor nil
+              :poshandler 'posframe-poshandler-frame-center)))
   
   (grid-select-move-to-center (length grid-select-current-matrix)))
 
