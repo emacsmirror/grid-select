@@ -106,7 +106,7 @@
 ;; At present the search filters the full list each time, using the full
 ;; filter string. so "es" only looks for "es" as in "messages".
 ;;
-;; To use grid-select ensure it is in your load-path and require it.
+;; To use grid-select insure it is in your load-path and require it.
 ;;
 ;; If you prefer buffers to posframe you can turn posframe off with
 ;; the variable =grid-select-use-posframe= which defaults to =t=.
@@ -294,7 +294,7 @@ The default is to increment by 1."
                 (grid-select-range new-start stop increment))
       (list start))))
 
-(defun grid-select-insure-action (action-list action)
+(defun grid-select-ensure-action (action-list action)
   "This makes sure the ACTION entry is in the ACTION-LIST.
 It appends the action item to the action-list if it does not exist.
 Returns the action list in any case."
@@ -303,7 +303,7 @@ Returns the action list in any case."
                (seq-filter
                 (lambda (i) (equal i action-name))
                 (map-keys action-list))))
-        (append (list action) action-list)
+        (append (list (cons action action-list)))
       action-list)))
 
 ;;---------------------------------------------------------------------
@@ -1074,7 +1074,7 @@ ie. someone filtered, and then arrowed to a selection."
 (defun grid-select-filter (item-list filter)
   "Filter a ITEM-LIST using a FILTER string.
 if an item has the FILTER substring in it, it will remain in the
-list. Ensures that the values are strings when it searches them."
+list. Insures that the values are strings when it searches them."
   (if filter
       (delete nil
               (mapcar (lambda (x)
