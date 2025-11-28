@@ -303,7 +303,7 @@ Returns the action list in any case."
                (seq-filter
                 (lambda (i) (equal i action-name))
                 (map-keys action-list))))
-        (append (list (cons action action-list)))
+        (append (list (cons action)) action-list)
       action-list)))
 
 ;;---------------------------------------------------------------------
