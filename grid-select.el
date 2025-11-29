@@ -225,10 +225,10 @@ previous list of choices.")
 (defvar grid-select-posframe-show nil
   "The posframe-show function when posframe is installed.")
 
-(defvar grid-select-posframe-delete nil
+(defvar grid-select-posframe-hide nil
   "The posframe-delete function when posframe is installed.")
 
-(require 'posframe)
+;; (require 'posframe)
 ;; Check if posframe is available. Use it if so, turn it off otherwise
 (if (package-installed-p 'posframe)
     (progn
@@ -236,11 +236,11 @@ previous list of choices.")
       (declare-function 'posframe-workable-p "posframe.el")
       (declare-function 'posframe-show "posframe.el")
       (declare-function 'posframe-poshandler-frame-center "posframe.el")
-      (declare-function 'posframe-delete "posframe.el")
+      (declare-function 'posframe-hide "posframe.el")
       ;; putting a # here causes warnings, better to treat them as symbols.
       (setq grid-select-posframe-workable-p 'posframe-workable-p)
       (setq grid-select-posframe-show 'posframe-show)
-      (setq grid-select-posframe-delete 'posframe-delete)
+      (setq grid-select-posframe-hide 'posframe-hide)
       (setq grid-select-use-posframe t))
   (setq grid-select-use-posframe nil))
 
@@ -945,9 +945,9 @@ ITEMS are arranged within the grid from the center outward.
 
 The COLUMN-WIDTH for the table may also be specified. Optional
 argument SIZE is to over-ride the calculated size of the grid."
-  
-  (when (posframe-workable-p)  ;(posframe-workable-p)
-    
+
+  (when (funcall grid-select-posframe-workable-p)  ;(posframe-workable-p)
+
     (grid-select-make-table items column-width size)
 
     ;; refresh the frame every .025 seconds.
@@ -955,11 +955,11 @@ argument SIZE is to over-ride the calculated size of the grid."
     ;; The frame would sometimes be two narrow and cause wrapping
     ;; It was very ugly.
     (select-frame
-     (posframe-show grid-select-buffer
-                    :refresh .025
-                    :cursor nil
-                    :poshandler 'posframe-poshandler-frame-center)))
-  
+     (funcall grid-select-posframe-show grid-select-buffer
+              :refresh .025
+              :cursor nil
+              :poshandler 'posframe-poshandler-frame-center)))
+
   (grid-select-move-to-center (length grid-select-current-matrix)))
 
 (defun grid-select-read-keys (items &optional filter-string keep-item-stack)
@@ -1071,7 +1071,7 @@ ie. someone filtered, and then arrowed to a selection."
     (push items grid-select-item-list-stack))
 
   ;; We conditionally quit the buffer window later.
-  (posframe-hide grid-select-buffer)
+  (funcall grid-select-posframe-hide grid-select-buffer)
 
   choice)
 
