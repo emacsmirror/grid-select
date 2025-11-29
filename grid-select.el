@@ -228,9 +228,11 @@ previous list of choices.")
 (defvar grid-select-posframe-delete nil
   "The posframe-delete function when posframe is installed.")
 
+(require 'posframe)
 ;; Check if posframe is available. Use it if so, turn it off otherwise
 (if (package-installed-p 'posframe)
     (progn
+      (require 'posframe)
       (declare-function 'posframe-workable-p "posframe.el")
       (declare-function 'posframe-show "posframe.el")
       (declare-function 'posframe-poshandler-frame-center "posframe.el")
@@ -767,12 +769,12 @@ action was called and nil otherwise."
       nil)))
 
 (cl-defun grid-select--process-grid-select (items &key column-width
-                                       grid-face current-face empty-face
-                                       posframe auto-select continue
-                                       process-choice-fn
-                                       keep-item-stack
-                                       size
-                                       use-completing-read)
+                                                  grid-face current-face empty-face
+                                                  posframe auto-select continue
+                                                  process-choice-fn
+                                                  keep-item-stack
+                                                  size
+                                                  use-completing-read)
   
   "Handle calls to create a selection grid using ITEMS.
 Uses process-choice-fn to handle actions and saving of choice history.
@@ -794,7 +796,7 @@ This gives the appearance of `grid-select' saving state.
 
 See the doc for `grid-select' function for explanations of COLUMN-WIDTH,
 GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
-  
+
   (let* ((choice (if use-completing-read
                      (grid-select--list-select items)
                    (grid-select--grid-select items
@@ -806,22 +808,23 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
                                   :auto-select auto-select
                                   :size size
                                   :keep-item-stack keep-item-stack)))
-         
+
          ;; I was hoping I could focus the correct buffer/window/frame.
          ;; then return to the posframe.  But it's complicated even when
          ;; it works I've then lost the posframe. I think I need to step
          ;; further back if I want to keep a posframe and continue using
          ;; it for subsequent calls without blinking inbetween.
-         
+
          ;; (when choice
          ;;   (grid-select-funcall-with-frame
          ;;    buffer
          ;;    process-choice-fn choice))
-         
+
          (processed-action (funcall process-choice-fn choice)))
 
+
     (cond
-     ((not choice) (grid-select-terminate-grid choice))  ;; quit.
+     ((not choice) (grid-select-terminate-grid choice posframe))  ;; quit.
 
      ;; recurse to continue.
      ((and processed-action continue)
@@ -837,12 +840,13 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
                              :continue continue
                              :process-choice-fn process-choice-fn
                              :use-completing-read use-completing-read))
-     
-     (t (grid-select-terminate-grid choice)))))
 
-(defun grid-select-terminate-grid (choice)
-  "Kill the buffer and return the CHOICE."
-  ;; (kill-buffer)
+     (t (grid-select-terminate-grid choice posframe)))))
+
+(defun grid-select-terminate-grid (choice posframe)
+  "Quit the buffer and return the CHOICE."
+  (when (> 1 posframe)
+    (quit-window))
   choice)
 
 (cl-defun grid-select--grid-select (items &key column-width
@@ -850,7 +854,7 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
                                posframe auto-select
                                keep-item-stack
                                size)
-  
+
   "Create a buffer and make the grid select menu.
 
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
@@ -863,7 +867,7 @@ Process-choice-fn is a function which will call any actions needed and
 save the choice to history as needed. It returns t if an action was
 called or nil if there was no action."
   (interactive)
-  
+
   (let* ((grid-face    (or grid-face grid-select-grid-face))
          (current-face (or current-face grid-select-current-face))
          (empty-face   (or empty-face grid-select-empty-face))
@@ -882,22 +886,19 @@ called or nil if there was no action."
                         ((< 0 auto-select) t)
                         (t grid-select-auto-select))))
 
-    ;; kill it if there is already a buffer.
-    (and (get-buffer grid-select-buffer)
-         (kill-buffer grid-select-buffer))
-
     (set-buffer (get-buffer-create grid-select-buffer))
+    (setq-local buffer-read-only nil)
     (erase-buffer)
-    
+
     (setq-local grid-select-grid-face grid-face)
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-auto-select auto-select)
-    
+
     (if use-posframe
         (grid-select-posframe items column-width size)
       (grid-select-buffer items column-width size))
-    
+
     ;; Set them again, because if its not posframe,
     ;; They got wiped. So reset them so re-render
     ;; will have them, when read keys loops.
@@ -906,7 +907,7 @@ called or nil if there was no action."
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-default-col-width column-width)
     (setq-local grid-select-auto-select auto-select)
-    
+
     (grid-select-read-keys items nil keep-item-stack)))
 
 (defun grid-select--list-select (items)
@@ -944,8 +945,8 @@ ITEMS are arranged within the grid from the center outward.
 
 The COLUMN-WIDTH for the table may also be specified. Optional
 argument SIZE is to over-ride the calculated size of the grid."
-
-  (when (funcall grid-select-posframe-workable-p)  ;(posframe-workable-p)
+  
+  (when (posframe-workable-p)  ;(posframe-workable-p)
     
     (grid-select-make-table items column-width size)
 
@@ -954,10 +955,10 @@ argument SIZE is to over-ride the calculated size of the grid."
     ;; The frame would sometimes be two narrow and cause wrapping
     ;; It was very ugly.
     (select-frame
-     (funcall grid-select-posframe-show grid-select-buffer
-              :refresh .025
-              :cursor nil
-              :poshandler 'posframe-poshandler-frame-center)))
+     (posframe-show grid-select-buffer
+                    :refresh .025
+                    :cursor nil
+                    :poshandler 'posframe-poshandler-frame-center)))
   
   (grid-select-move-to-center (length grid-select-current-matrix)))
 
@@ -986,7 +987,7 @@ the `grid-select' is cancelled."
     ;; short circuit for auto-select.
     (let* ((event (if last-item-selected 13
                     (read-key)))
-           
+
            (_ (cond
                ((eq event 'right) (grid-select-next-column))
                ((eq event 'left) (grid-select-previous-column))
@@ -999,11 +1000,11 @@ the `grid-select' is cancelled."
                           (eq event 'down))
                       t
                     nil))
-           
+
            (quit  (if (or (equal event 27)  ; Esc, C-g
                           (equal event 7))
                       t nil))
-           
+
            (choice (if (eq event 13)
                        (grid-select-get-current-item) ; return
                      nil))
@@ -1014,12 +1015,12 @@ the `grid-select' is cancelled."
                                        (< event 127))
                                   (concat filter-string (string event))
                                 filter-string))
-           
+
            ;; subtract a character to filter by. pop later...
            (new-filter-string (if (eq event 127)    ; Backspace
                                   (grid-select-shorten-filter filter-string)
                                 new-filter-string))
-           
+
            ;; get the new item list or not.
            ;; pop the last one if we have a backspace.
            ;; filter it if we have a new, longer, filter string.
@@ -1028,14 +1029,14 @@ the `grid-select' is cancelled."
                         (if (> (length grid-select-item-list-stack) 0)
                             (pop grid-select-item-list-stack)
                           items))
-                       
+
                        ((and (> (length new-filter-string) 0)
                              (> (length new-filter-string)
                                 (length filter-string)))
                         (grid-select-filter items new-filter-string))
-                       
+
                        (t items)))
-           
+
            ;; reset the filter string if we aren't accumulating it.
            (new-filter-string (if grid-select-accumulate-filter-string
                                   new-filter-string
@@ -1069,15 +1070,8 @@ ie. someone filtered, and then arrowed to a selection."
                      (length (car grid-select-item-list-stack)))))
     (push items grid-select-item-list-stack))
 
-  ;; Oy. Not calling posframe delete causes a recursive
-  ;; delete to happen.
-  ;; Suddenly all your buffers are disappearing.
-  ;; It does take care of things for non posframe
-  ;; display as well. So thats good. Everything
-  ;; goes much better like this.
-  (if (package-installed-p 'posframe)
-      (funcall grid-select-posframe-delete grid-select-buffer)
-    (kill-buffer))
+  ;; We conditionally quit the buffer window later.
+  (posframe-hide grid-select-buffer)
 
   choice)
 
@@ -1103,11 +1097,10 @@ list. Insures that the values are strings when it searches them."
 (defun grid-select-maybe-re-render (moved items new-items)
   "Re-render as needed.
 if MOVED or the ITEMS are not the same as the NEW-ITEMS."
-  
+
   (when (or moved
             (not (eq items new-items)))
-    
-    
+
     (when (> (length items) (length new-items))
       (push items grid-select-item-list-stack))
 
