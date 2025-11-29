@@ -225,15 +225,20 @@ previous list of choices.")
 (defvar grid-select-posframe-show nil
   "The posframe-show function when posframe is installed.")
 
+(defvar grid-select-posframe-delete nil
+  "The posframe-delete function when posframe is installed.")
+
 ;; Check if posframe is available. Use it if so, turn it off otherwise
 (if (package-installed-p 'posframe)
     (progn
       (declare-function 'posframe-workable-p "posframe.el")
       (declare-function 'posframe-show "posframe.el")
       (declare-function 'posframe-poshandler-frame-center "posframe.el")
+      (declare-function 'posframe-delete "posframe.el")
       ;; putting a # here causes warnings, better to treat them as symbols.
       (setq grid-select-posframe-workable-p 'posframe-workable-p)
       (setq grid-select-posframe-show 'posframe-show)
+      (setq grid-select-posframe-delete 'posframe-delete)
       (setq grid-select-use-posframe t))
   (setq grid-select-use-posframe nil))
 
@@ -303,7 +308,7 @@ Returns the action list in any case."
                (seq-filter
                 (lambda (i) (equal i action-name))
                 (map-keys action-list))))
-        (append (list (cons action)) action-list)
+        (append (list action) action-list)
       action-list)))
 
 ;;---------------------------------------------------------------------
@@ -1063,12 +1068,17 @@ ie. someone filtered, and then arrowed to a selection."
               (equal (length items)
                      (length (car grid-select-item-list-stack)))))
     (push items grid-select-item-list-stack))
-  ;; don't kill the buffer yet. It might need to stay.
-  ;; delaying the kill doesn't help.
-  ;; I thought by not killing it here, I could keep
-  ;; the posframe and reuse it. But there is something more.
-  ;; I was hoping to eliminate the flicker on continue.
-  (kill-buffer)
+
+  ;; Oy. Not calling posframe delete causes a recursive
+  ;; delete to happen.
+  ;; Suddenly all your buffers are disappearing.
+  ;; It does take care of things for non posframe
+  ;; display as well. So thats good. Everything
+  ;; goes much better like this.
+  (if (package-installed-p 'posframe)
+      (funcall grid-select-posframe-delete grid-select-buffer)
+    (kill-buffer))
+
   choice)
 
 (defun grid-select-filter (item-list filter)
