@@ -797,7 +797,16 @@ This gives the appearance of `grid-select' saving state.
 See the doc for `grid-select' function for explanations of COLUMN-WIDTH,
 GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
 
-  (let* ((choice (if use-completing-read
+  ;; This is wack. Save the currently selected frame so we can return to
+  ;; it after posframe is done. Otherwise the next posframe will be
+  ;; unusable. After the first posframe, the selected frame will be a
+  ;; minibuffer which absolutely does not work. The workable function
+  ;; saves us by just not allowing the attempt. We get through
+  ;; the gate by saving our starting frame and returning to it
+  ;; each time.
+  
+  (let* ((current-frame (selected-frame))
+         (choice (if use-completing-read
                      (grid-select--list-select items)
                    (grid-select--grid-select items
                                   :column-width column-width
@@ -820,6 +829,8 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
          ;;    buffer
          ;;    process-choice-fn choice))
 
+         (_ (select-frame current-frame))
+         
          (processed-action (funcall process-choice-fn choice)))
 
 
@@ -886,6 +897,16 @@ called or nil if there was no action."
                         ((< 0 auto-select) t)
                         (t grid-select-auto-select))))
 
+
+    ;; This code used to delete the buffer and start over. That does not
+    ;; work, nor does using posframe-delete. both will end with a
+    ;; recursive delete of all buffers in the frame. So don't do it. So
+    ;; we reuse the buffer, and we hide the frame. The buffer view,
+    ;; quits the window.
+    ;;
+    ;; After the first time, it'll be read-only So change that so we can
+    ;; erase it and and refill it with the tabulated list.
+    
     (set-buffer (get-buffer-create grid-select-buffer))
     (setq-local buffer-read-only nil)
     (erase-buffer)
@@ -899,9 +920,8 @@ called or nil if there was no action."
         (grid-select-posframe items column-width size)
       (grid-select-buffer items column-width size))
 
-    ;; Set them again, because if its not posframe,
-    ;; They got wiped. So reset them so re-render
-    ;; will have them, when read keys loops.
+    ;; Set them again, because if its not posframe, They got wiped. So
+    ;; reset them so re-render will have them, when read keys loops.
     (setq-local grid-select-grid-face grid-face)
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
@@ -939,6 +959,50 @@ argument SIZE is to over-ride the calculated size of the grid."
   (grid-select-make-table items column-width size)
   (grid-select-mode))
 
+;;---------------------------------------------------------------
+;; A chained grid-select Shows how the selected-frame is all wrong and
+;; posframe stops working with chained grids. Leaving here, so I can ask
+;; the dev to take a look at the posframe usage here.
+;; process-select-grid above saves the selected frame and resets it
+;; after every grid.  Elisp> (grid-select-foo)
+;;
+
+(defun grid-select-foo (&optional posframe)
+  "Give a simple grid that calls another grid with its selection.
+Passes POSFRAME along. Greater than 0 is posframe, < 1 is a buffer.
+Defaults to posframe."
+  (let ((posframe (or posframe 1)))
+    (grid-select :items '(one two three four five)
+                 :action (apply-partially 'bar posframe)
+                 :posframe posframe)))
+
+(defun grid-select-bar (posframe foo)
+  "Presents a select grid of FOO plus six, seven, eight.
+POSFRAME > 0 is posframe,  < 1 is buffer."
+  (grid-select :items (append (list foo) '(six seven eight))
+               :posframe (or posframe 1)))
+
+;; (defun posframe-workable-p ()
+;;   "Test posframe workable status."
+;;   (and (>= emacs-major-version 26)
+;;        (not noninteractive)
+;;        (not emacs-basic-display)
+;;        (or (display-graphic-p)
+;;            (featurep 'tty-child-frames))
+;;        (eq (frame-parameter (selected-frame) 'minibuffer) 't)))
+
+(defun grid-select-print-posframe-workable ()
+  "Print the posframe-workable test values."
+  (message "not non-interactive %s\n not-basic-display %s\n"
+           (not noninteractive) (not emacs-basic-display))
+  (message "display-graphic-p %s or child %s"
+           (display-graphic-p) (featurep 'tty-child-frames))
+  (message "frame-parameter selected-frame minibuffer %s"
+           (frame-parameter (selected-frame) 'minibuffer) )
+  (message "Current frame %s" (selected-frame)))
+;;---------------------------------------------------------------
+
+
 (defun grid-select-posframe (items &optional column-width size)
   "Create a buffer and make the grid in a posframe.
 ITEMS are arranged within the grid from the center outward.
@@ -946,6 +1010,14 @@ ITEMS are arranged within the grid from the center outward.
 The COLUMN-WIDTH for the table may also be specified. Optional
 argument SIZE is to over-ride the calculated size of the grid."
 
+  ;; This will delete the current 'main' frame of perspective killing
+  ;; all buffers and leaving no trace.
+  ;;;(delete-frame posframe--frame)
+  
+  ;; Second time through in a chained grid-select the posframe
+  ;; cannot be reused. We save the selected frame and reset it
+  ;; up above around each --grid-select. 
+  ;; (print-posframe-workable)
   (when (funcall grid-select-posframe-workable-p)  ;(posframe-workable-p)
 
     (grid-select-make-table items column-width size)
@@ -958,9 +1030,9 @@ argument SIZE is to over-ride the calculated size of the grid."
      (funcall grid-select-posframe-show grid-select-buffer
               :refresh .025
               :cursor nil
-              :poshandler 'posframe-poshandler-frame-center)))
+              :poshandler 'posframe-poshandler-frame-center))
 
-  (grid-select-move-to-center (length grid-select-current-matrix)))
+    (grid-select-move-to-center (length grid-select-current-matrix))))
 
 (defun grid-select-read-keys (items &optional filter-string keep-item-stack)
   "Read keyboard events and do the right things.
@@ -1056,7 +1128,7 @@ the `grid-select' is cancelled."
        (choice (grid-select-terminate-read choice new-items))
        ;; as usual
        (t (grid-select-read-keys new-items
-                      new-filter-string t) )))))
+                                 new-filter-string t) )))))
 
 (defun grid-select-terminate-read (choice items)
   "Save the last ITEMS list as needed, kill the buffer, return CHOICE.
