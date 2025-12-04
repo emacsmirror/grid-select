@@ -161,7 +161,7 @@
 (require 'map)
 (require 'f)
 
-(defvar grid-select-buffer " *grid-select*")
+(defvar grid-select-buffer "*grid-select*")
 
 (defvar grid-select-current-matrix nil
   "The current grid matrix in use.")
@@ -190,8 +190,8 @@ previous list of choices.")
 (defvar grid-select-current-column-width 16
   "The column width of the current table.")
 
-(defvar grid-select-use-posframe t
-  "Use posframe by default or not.")
+(defvar grid-select-use-posframe 1
+  "Use posframe by default or not, > 0 or < 1.")
 
 (defvar grid-select-auto-select nil
   "Automatically take the choice when only one is left.")
@@ -241,7 +241,7 @@ previous list of choices.")
       (setq grid-select-posframe-workable-p 'posframe-workable-p)
       (setq grid-select-posframe-show 'posframe-show)
       (setq grid-select-posframe-hide 'posframe-hide)
-      (setq grid-select-use-posframe t))
+      (setq grid-select-use-posframe 1))
   (setq grid-select-use-posframe nil))
 
 ;; a rule for the grid-select buffer to display at the bottom.
@@ -769,12 +769,12 @@ action was called and nil otherwise."
       nil)))
 
 (cl-defun grid-select--process-grid-select (items &key column-width
-                                                  grid-face current-face empty-face
-                                                  posframe auto-select continue
-                                                  process-choice-fn
-                                                  keep-item-stack
-                                                  size
-                                                  use-completing-read)
+                                       grid-face current-face empty-face
+                                       posframe auto-select continue
+                                       process-choice-fn
+                                       keep-item-stack
+                                       size posframe
+                                       use-completing-read)
   
   "Handle calls to create a selection grid using ITEMS.
 Uses process-choice-fn to handle actions and saving of choice history.
@@ -855,9 +855,10 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
      (t (grid-select-terminate-grid choice posframe)))))
 
 (defun grid-select-terminate-grid (choice posframe)
-  "Quit the buffer and return the CHOICE."
-  (when (> 1 posframe)
-    (quit-window))
+  "Quit the buffer and return the CHOICE Quit window if not POSFRAME."
+  (let ((posframe (or posframe grid-select-use-posframe)))
+    (when (> 1 posframe)
+      (quit-window)))
   choice)
 
 (cl-defun grid-select--grid-select (items &key column-width
@@ -1143,7 +1144,8 @@ ie. someone filtered, and then arrowed to a selection."
     (push items grid-select-item-list-stack))
 
   ;; We conditionally quit the buffer window later.
-  (funcall grid-select-posframe-hide grid-select-buffer)
+  (when grid-select-posframe-hide 
+    (funcall grid-select-posframe-hide grid-select-buffer))
 
   choice)
 
