@@ -857,7 +857,7 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
 (defun grid-select-terminate-grid (choice posframe)
   "Quit the buffer and return the CHOICE Quit window if not POSFRAME."
   (let ((posframe (or posframe grid-select-use-posframe)))
-    (when (> 1 posframe)
+    (when (and posframe (> 1 posframe))
       (quit-window)))
   choice)
 
