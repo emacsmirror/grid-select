@@ -31,7 +31,7 @@
 ;; filtered by typing letters.
 ;;
 ;; Enter chooses the current value and Escape or C-g quits.
-;; 
+;;
 ;; Given a list of items, create a table starting in the center
 ;; and moving outward. Each ring around the the center takes multiple
 ;; passes, such that the represented grid often resembles a diamond.
@@ -190,7 +190,7 @@ previous list of choices.")
 (defvar grid-select-current-column-width 16
   "The column width of the current table.")
 
-(defvar grid-select-use-posframe 1
+(defvar grid-select-use-posframe nil
   "Use posframe by default or not, > 0 or < 1.")
 
 (defvar grid-select-auto-select nil
@@ -241,8 +241,8 @@ previous list of choices.")
       (setq grid-select-posframe-workable-p 'posframe-workable-p)
       (setq grid-select-posframe-show 'posframe-show)
       (setq grid-select-posframe-hide 'posframe-hide)
-      (setq grid-select-use-posframe 1))
-  (setq grid-select-use-posframe nil))
+      ;; if it is set already, set it to what it is.
+      (setq grid-select-use-posframe (if (not grid-select-use-posframe) 1 grid-select-use-posframe))))
 
 ;; a rule for the grid-select buffer to display at the bottom.
 (add-to-list 'display-buffer-alist
@@ -360,7 +360,7 @@ square matrix."
          (coord (grid-select-give-next-coord last-coord))
          (this-item (car items))
          (rest-items (cdr items)))
-    
+
     (if rest-items
         (append (list (cons this-item last-coord))
                 (grid-select-make-coord-list rest-items coord))
@@ -401,7 +401,7 @@ The grid SIZE should be an odd numbered square such that it always has a
 center. Everything looks and behaves better if the minimum size is 3 rather
 than 1. Center is both the X and Y offset needed to create 0,0. For instance
 in a 3x3 that will be 2,2 and a 5x5 will be 3,3, etc."
-  
+
   (let* ((item-count (length items))
          (size (or size
                    (grid-select-find-size item-count)))
@@ -410,10 +410,10 @@ in a 3x3 that will be 2,2 and a 5x5 will be 3,3, etc."
          (items-w-coords (grid-select-make-coord-list items )))
 
     (setq grid-select-current-matrix matrix)
-    
+
     (mapc (lambda (item) (grid-select-populate center-offset matrix item))
           items-w-coords)
-    
+
     matrix))
 
 ;;---------------------------------------------------------------------
@@ -444,7 +444,7 @@ in a 3x3 that will be 2,2 and a 5x5 will be 3,3, etc."
 Takes  values for VERTICAL and HORIZONTAL to decide
 which direction to look. Vertical -1 is up, 1 is down,
 horizontal -1 is left, 1 is right."
-  
+
   (let* ((row-num (grid-select-current-row))
          (col-num (grid-select-current-col))
          (matrix-size (- (length grid-select-current-matrix) 1)))
@@ -640,13 +640,13 @@ SIZE indicates the desired size over the calculated size."
          (columns (grid-select-make-columns-def
                    size
                    column-width)))
-    
+
     (setq grid-select-current-column-width column-width)
-    
+
     (setq tabulated-list-format columns)
     (grid-select-mode)
     (use-local-map grid-select-mode-map)
-    
+
     ;; reset the local fonts locally for here.
     ;; They get lost otherwise.
     (setq-local grid-select-grid-face grid-face)
@@ -654,7 +654,7 @@ SIZE indicates the desired size over the calculated size."
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-auto-select auto-select)
-    
+
     (tabulated-list-print)
     (grid-select-move-to-center size)))
 
@@ -690,7 +690,7 @@ chosen the function associated with the key will be called. If there is
 no match in the action-list, and there is an ACTION function defined, it
 will be called with the value of the selection. In all cases the choice
 is returned.
- 
+
 Use COLUMN-WIDTH if given.
 
 GRID-FACE, CURRENT-FACE and EMPTY-FACE will over-ride the default faces.
@@ -719,6 +719,7 @@ the choice. Otherwise grid select continues until cancelled."
   (let* ((items (or items '()))
          (items (grid-select-recent-list-order items history-key current-item))
          (action-list (or action-list '()))
+         (posframe (or posframe grid-select-use-posframe))
          (all-items (append items (map-keys action-list)))
          (choice-fn (grid-select-create-process-choice-fn
                      action action-list history-key)))
@@ -746,7 +747,7 @@ If the choice is found in the action-list the function will be called.
 otherwise if there is an action function that will be called. If there
 is a history-key the choice will be saved in history. Returns t if an
 action was called and nil otherwise."
-  
+
   (lambda (choice)
     (if choice
         (let ((al-action
@@ -764,7 +765,7 @@ action was called and nil otherwise."
                (action  (funcall action choice)))
             (error
              (message "%s" (error-message-string err))))
-          
+
           (or al-action action))
       nil)))
 
@@ -775,7 +776,7 @@ action was called and nil otherwise."
                                        keep-item-stack
                                        size posframe
                                        use-completing-read)
-  
+
   "Handle calls to create a selection grid using ITEMS.
 Uses process-choice-fn to handle actions and saving of choice history.
 
@@ -804,7 +805,7 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
   ;; saves us by just not allowing the attempt. We get through
   ;; the gate by saving our starting frame and returning to it
   ;; each time.
-  
+
   (let* ((current-frame (selected-frame))
          (choice (if use-completing-read
                      (grid-select--list-select items)
@@ -830,7 +831,7 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
          ;;    process-choice-fn choice))
 
          (_ (select-frame current-frame))
-         
+
          (processed-action (funcall process-choice-fn choice)))
 
 
@@ -909,7 +910,7 @@ called or nil if there was no action."
     ;;
     ;; After the first time, it'll be read-only So change that so we can
     ;; erase it and and refill it with the tabulated list.
-    
+
     (set-buffer (get-buffer-create grid-select-buffer))
     (setq-local buffer-read-only nil)
     (erase-buffer)
@@ -1016,10 +1017,10 @@ argument SIZE is to over-ride the calculated size of the grid."
   ;; This will delete the current 'main' frame of perspective killing
   ;; all buffers and leaving no trace.
   ;;;(delete-frame posframe--frame)
-  
+
   ;; Second time through in a chained grid-select the posframe
   ;; cannot be reused. We save the selected frame and reset it
-  ;; up above around each --grid-select. 
+  ;; up above around each --grid-select.
   ;; (print-posframe-workable)
   (when (funcall grid-select-posframe-workable-p)  ;(posframe-workable-p)
 
@@ -1146,7 +1147,7 @@ ie. someone filtered, and then arrowed to a selection."
     (push items grid-select-item-list-stack))
 
   ;; We conditionally quit the buffer window later.
-  (when grid-select-posframe-hide 
+  (when grid-select-posframe-hide
     (funcall grid-select-posframe-hide grid-select-buffer))
 
   choice)
@@ -1230,12 +1231,12 @@ with the HISTORY set to VAR-NAME."
      (format
       ";;; %s --- The list-history  -*- lexical-binding:t -*-\n"
       file-name)
-     
+
      ";;; Commentary: The save of history for recent list ordering.\n"
      ";;; Code:\n"
      (grid-select-format-setq-list var-name
                         (take size (seq-uniq history)))
-     
+
      (format ";;; %s ends here." file-name))))
 
 (defun grid-select-history-file (file-name)
@@ -1324,7 +1325,7 @@ fall out when getting the list ordered by most recent."
              '(twas brillig and the slithy toves did gyre and gimble
                     in the wabe all mimsy were the borogoves and the
                     mome raths outgrabe))))
-    
+
     (message "grid-select-test : %s"
              (grid-select :items items :column-width 20 :posframe 0))))
 
@@ -1336,7 +1337,7 @@ fall out when getting the list ordered by most recent."
              '(twas brillig and the slithy toves did gyre and gimble
                     in the wabe all mimsy were the borogoves and the
                     mome raths outgrabe))))
-    
+
     (message "grid-select-test : %s"
              (grid-select :items items :posframe 1))))
 
@@ -1348,7 +1349,7 @@ fall out when getting the list ordered by most recent."
              '(twas brillig and the slithy toves did gyre and gimble
                     in the wabe all mimsy were the borogoves and the
                     mome raths outgrabe))))
-    
+
     (message "grid-select-test : %s"
              (grid-select :items items))))
 
