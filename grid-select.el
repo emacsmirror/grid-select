@@ -806,8 +806,6 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
   ;; the gate by saving our starting frame and returning to it
   ;; each time.
 
-  (message "--grid-select posframe: %s" posframe)
-
   (let* ((current-frame (selected-frame))
          (choice (if use-completing-read
                      (grid-select--list-select items)
@@ -921,8 +919,6 @@ called or nil if there was no action."
     (setq-local grid-select-current-face current-face)
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-auto-select auto-select)
-
-    (message "posframe or buffer %s" use-posframe)
 
     (if (> use-posframe 0)
         (grid-select-posframe items column-width size)
