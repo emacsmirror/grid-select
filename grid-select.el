@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.3
+;; Version: 0.4
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -860,6 +860,8 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
   (let* ((posframe (or posframe grid-select-use-posframe))
          (posframe (if (and posframe (booleanp posframe))
                        1 posframe)))
+    (message "terminate-grid posframe: %d logic: %s"
+             posframe (and posframe (> 1 posframe)))
     (when (and posframe (> 1 posframe))
       (quit-window)))
   choice)
@@ -887,13 +889,16 @@ called or nil if there was no action."
          (current-face (or current-face grid-select-current-face))
          (empty-face   (or empty-face grid-select-empty-face))
          (column-width (or column-width grid-select-default-col-width))
+         (_ (message "posframe came in as: %d" posframe))
          (posframe (grid-select-possibool posframe))
+         (_ (message "posframe possibool: %d" posframe))
          (use-posframe (cond
-                        ((not (display-graphic-p)) nil)
+                        ((not (display-graphic-p)) -1)
                         ((not posframe) grid-select-use-posframe)
-                        ((> 1 posframe) 1)
-                        ((< 0 posframe) -1)
+                        ((< 1 posframe) 1)
+                        ((> 0 posframe) -1)
                         (t    grid-select-use-posframe)))
+         (_ (message "use-posframe: %d" use-posframe))
          (auto-select (grid-select-possibool auto-select))
          (auto-select  (cond
                         ((not auto-select) grid-select-auto-select)
@@ -920,6 +925,7 @@ called or nil if there was no action."
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-auto-select auto-select)
 
+    (message "doing posframe? %d logic: %s" use-posframe (> use-posframe 0))
     (if (> use-posframe 0)
         (grid-select-posframe items column-width size)
       (grid-select-buffer items column-width size))

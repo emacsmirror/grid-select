@@ -8,7 +8,7 @@ An alternative UI to a select list, Inspired by [[https://xmonad.github.io/xmona
 
  A select list can sometimes be not so friendly, not so easy to read,
  It can be over to the side, it can show more than I want and less than
- I want all at the same time. 
+ I want all at the same time.
 
 Select grid is just a different way of finding the thing you want. It is
 simple and anything you want is just a couple of keysrokes away. You can
@@ -17,7 +17,7 @@ is.
 
 ** Actions
 
-Your choices can have actions. 
+Your choices can have actions.
 
 ** A spiral around the center.
 
@@ -58,16 +58,16 @@ created by them exists within the choices.
 The second way, The filter does not accumulate. The first letter narrows
 the selection, and another letter will narrow it again. This is a bit
 like =orderless=, the letters do not need to be next to each other to
-match. 
+match.
 
 *** An Example
 
-With a list ='(messages items foo bar baz)=, 
+With a list ='(messages items foo bar baz)=,
 typing an 'e'. Both methods would narrow the list to ='messages items'=.
 
 With accumulation on, then typing an s would narrow it to 'messages'.
 With accumulation off,  it would continue to match both. It can also
-be advantageous.  
+be advantageous.
 
 In either case, =backspace= results in returning to the previous selection
 of choices.
@@ -79,7 +79,7 @@ If it is on, Then, if the item list has a length of 1 and that item is not nil,
 the item will be returned as the choice and appropriate actions will
 occur. This eliminates needing to type [Return] to make a selection.
 
-** Setting up grid-select 
+** Setting up grid-select
 
 To use grid-select ensure it is in your load-path and require it.
 
@@ -128,7 +128,7 @@ use.
  - =grid-select-grid-face= is for all the cells with values. The
  - =grid-select-current-face= is for the current cell.
  - =grid-select-empty-face= is for the empty cells.
-   
+
 The empty face tends to work best if it's just the default so that it
 remains invisible. If you play with =:height= you will need a face that
 matches the others or the grid becomes not very grid-like.
@@ -139,7 +139,7 @@ matches the others or the grid becomes not very grid-like.
 (setq grid-select-empty-face   <my invisible face>)
 #+end_src
 
-You may also wish to change the column width, and faces for a specific use.  
+You may also wish to change the column width, and faces for a specific use.
 
 #+begin_src emacs-lisp
      (grid-select :items my-list
@@ -172,7 +172,7 @@ The rest is related to behavior or appearance.
   - =:auto-select=        Auto-select if > 0,  turn it off if < 1.
   - =:continue=            A recursive grid-select for actions.
   - =:use-completing-read=  This turns off the grid and uses completing-read.
-    
+
  Any can be set or nil. The defaults will be used accordingly. =:Posframe=
  greater than 0 will result in a posframe grid while 0 or less will
  give a buffer grid.  The same rules apply to =:auto-select=.
@@ -192,7 +192,7 @@ item list be modified.  For those types of applications the recursion should be
 done externally to grid-select.
 
 ** List Order
- 
+
 List order is important, Select grid will start at the center and work
 outward so the most frequently desired items should be at the top of
 your list.  The first item will always be at the center under your cursor.
@@ -222,7 +222,7 @@ simple to get it started.
 
 (setq grid-select-history-file-name "grid-select-history.el")
 #+end_src
- 
+
 ** Posframe.
 
 The variable =grid-select-use-posframe= defaults to true. If you like
@@ -248,7 +248,7 @@ All of these simply return a value.
                                (if (buffer-file-name buf)
                                    (buffer-name buf))))
                    (delete nil)))
-      
+
 (grid-select :items my-list)
 
 ;; change the column width.
@@ -314,7 +314,7 @@ Uses \='grid-select-actions\=' instead of grid-select."
                        (split-below . split-window-below)
                        (delete-others . delete-other-windows)
                        (delete . delete-window))))
-    
+
     (grid-select :action-list action-list
                  :grid-face 'grid-select-grid-faceL
                  :current-face 'grid-select-current-faceL
@@ -381,7 +381,7 @@ if it is not already present.  It simply returns the action-list.
 There is only one function. I hope you like it.
 
 - =grid-select=
-  
+
 ** Summary
 
 As it is, grid-select works very nicely and I'm very happy with it. I
