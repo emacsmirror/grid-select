@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.4
+;; Version: 0.5
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -889,9 +889,10 @@ called or nil if there was no action."
          (current-face (or current-face grid-select-current-face))
          (empty-face   (or empty-face grid-select-empty-face))
          (column-width (or column-width grid-select-default-col-width))
-         (_ (message "posframe came in as: %d" posframe))
+         (_ (message "posframe came in as: %d" (if posframe posframe -888)))
          (posframe (grid-select-possibool posframe))
-         (_ (message "posframe possibool: %d" posframe))
+         (_ (message "posframe possibool: %d" (if posframe posframe -444)))
+         ;; Normalize to -1 or 1.
          (use-posframe (cond
                         ((not (display-graphic-p)) -1)
                         ((not posframe) grid-select-use-posframe)
@@ -900,6 +901,7 @@ called or nil if there was no action."
                         (t    grid-select-use-posframe)))
          (_ (message "use-posframe: %d" use-posframe))
          (auto-select (grid-select-possibool auto-select))
+         ;; normalize to nil or true.
          (auto-select  (cond
                         ((not auto-select) grid-select-auto-select)
                         ((> 1 auto-select) nil)
