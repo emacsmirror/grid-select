@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.5
+;; Version: 0.6
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -863,7 +863,10 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
     (message "terminate-grid posframe: %d logic: %s"
              posframe (and posframe (> 1 posframe)))
     (when (and posframe (> 1 posframe))
-      (quit-window)))
+      (message "\nCurrent buffer %s\n" (current-buffer))
+      (when (get-buffer "*grid-select*")
+        (kill-buffer "*grid-select*"))))
+  ;;(quit-window t)
   choice)
 
 (cl-defun grid-select--grid-select (items &key column-width
