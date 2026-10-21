@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.6
+;; Version: 0.7
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -855,18 +855,23 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
 
      (t (grid-select-terminate-grid choice posframe)))))
 
+
 (defun grid-select-terminate-grid (choice posframe)
-  "Quit the buffer and return the CHOICE Quit window if not POSFRAME."
+  "Quit the buffer and return the CHOICE Quit window if not POSFRAME.
+
+It will try come here multiple times, if allowed, as the recursion unwinds.
+So we have to check that we are in our buffer. A quit-window is sufficient no
+need to kill the buffer, we can reuse it. That terminates the recursion
+unwinding also."
   (let* ((posframe (or posframe grid-select-use-posframe))
          (posframe (if (and posframe (booleanp posframe))
                        1 posframe)))
     (message "terminate-grid posframe: %d logic: %s"
              posframe (and posframe (> 1 posframe)))
     (when (and posframe (> 1 posframe))
-      (message "\nCurrent buffer %s\n" (current-buffer))
+      (message "Current buffer %s" (current-buffer))
       (when (get-buffer "*grid-select*")
-        (kill-buffer "*grid-select*"))))
-  ;;(quit-window t)
+       (quit-window))))
   choice)
 
 (cl-defun grid-select--grid-select (items &key column-width
