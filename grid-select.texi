@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@author Erica Lina Qi
 @end titlepage
 
 @contents
@@ -69,9 +69,9 @@ Actions
 @node Grid Select
 @chapter Grid Select
 
-Grid-select - an item selection interface, completions and more.
+Grid-select - an item selection interface@comma{} completions and more.
 
-An alternative UI to a select list, Inspired by @uref{https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html, Xmonad's Grid-Select}.
+An alternative UI to a select list@comma{} Inspired by @uref{https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html, Xmonad's Grid-Select}.
 
 @menu
 * Easier Selection::
@@ -97,13 +97,13 @@ An alternative UI to a select list, Inspired by @uref{https://xmonad.github.io/x
 @node Easier Selection
 @section Easier Selection
 
-A select list can sometimes be not so friendly, not so easy to read,
-It can be over to the side, it can show more than I want and less than
-I want all at the same time. 
+A select list can sometimes be not so friendly@comma{} not so easy to read@comma{}
+It can be over to the side@comma{} it can show more than I want and less than
+I want all at the same time.
 
 Select grid is just a different way of finding the thing you want. It is
 simple and anything you want is just a couple of keysrokes away. You can
-see everything at once, and it is all centered around where your cursor
+see everything at once@comma{} and it is all centered around where your cursor
 is.
 
 @node Actions
@@ -114,10 +114,10 @@ Your choices can have actions.
 @node A spiral around the center
 @section A spiral around the center.
 
-Select grid works by starting at the center with the first item, and
+Select grid works by starting at the center with the first item@comma{} and
 then going around that center in a spiral filling the grid as it needs.
-If the number of items is a perfect square, you will get a square grid.
-This happens at 9, 25, 49, 81, etc. The grids are always odd, so there is
+If the number of items is a perfect square@comma{} you will get a square grid.
+This happens at 9@comma{} 25@comma{} 49@comma{} 81@comma{} etc. The grids are always odd@comma{} so there is
 always a center where your cursor begins. Most of the time the grid
 resembles a diamond as the last cells to fill in are the corners which
 are the furthest away.
@@ -147,14 +147,14 @@ and off. Some grids are better if the order doesn't change.
 The default way of filtering is with an single character. The behavior
 can be changed with the variable @samp{grid-select-accumulate-filter-string}.
 
-Each successive letter narrows the choices, but the list is filtered
+Each successive letter narrows the choices@comma{} but the list is filtered
 with a growing string of letters which only matches if the string
 created by them exists within the choices.
 
-The second way, The filter does not accumulate. The first letter narrows
-the selection, and another letter will narrow it again. This is a bit
-like @samp{orderless}, the letters do not need to be next to each other to
-match. 
+The second way@comma{} The filter does not accumulate. The first letter narrows
+the selection@comma{} and another letter will narrow it again. This is a bit
+like @samp{orderless}@comma{} the letters do not need to be next to each other to
+match.
 
 @menu
 * An Example::
@@ -163,21 +163,21 @@ match.
 @node An Example
 @subsection An Example
 
-With a list @samp{'(messages items foo bar baz)}, 
+With a list @samp{'(messages items foo bar baz)}@comma{}
 typing an 'e'. Both methods would narrow the list to @samp{'messages items'}.
 
-With accumulation on, then typing an s would narrow it to 'messages'.
-With accumulation off,  it would continue to match both. It can also
-be advantageous.  
+With accumulation on@comma{} then typing an s would narrow it to 'messages'.
+With accumulation off@comma{}  it would continue to match both. It can also
+be advantageous.
 
-In either case, @samp{backspace} results in returning to the previous selection
+In either case@comma{} @samp{backspace} results in returning to the previous selection
 of choices.
 
 @node Auto-Select
 @section Auto-Select
 
 Auto-select can be turned on or off by default and on or off with a keyword.
-If it is on, Then, if the item list has a length of 1 and that item is not nil,
+If it is on@comma{} Then@comma{} if the item list has a length of 1 and that item is not nil@comma{}
 the item will be returned as the choice and appropriate actions will
 occur. This eliminates needing to type [Return] to make a selection.
 
@@ -196,10 +196,10 @@ the variable @samp{grid-select-use-posframe} which defaults to @samp{t}.
 
 @end lisp
 
-Depending on your prefrences, you may wish to set the variable
+Depending on your prefrences@comma{} you may wish to set the variable
 @samp{grid-select-accumulate-filter-string} to t. This changes the filtering of
 the choices to use an accumulating filter string for each subsequent
-filter. The default is nil, which searches each narrowed item list with
+filter. The default is nil@comma{} which searches each narrowed item list with
 a single character.
 
 @lisp
@@ -208,10 +208,10 @@ a single character.
 
 Another setting you may or may not like is @strong{Auto-Select}. It can be turned on by
 default or with a keyword on the grid-select call. This setting is off by default.
-I recommend trying it, it removes typing [Return] a lot.  With good names with
+I recommend trying it@comma{} it removes typing [Return] a lot.  With good names with
 some unique letters to group them and identify them this can be amazingly efficient.
 
-When on, and the item select list is filtered down to one not nil item, the item is
+When on@comma{} and the item select list is filtered down to one not nil item@comma{} the item is
 chosen automatically.
 
 @lisp
@@ -248,7 +248,7 @@ matches the others or the grid becomes not very grid-like.
 (setq grid-select-empty-face   <my invisible face>)
 @end lisp
 
-You may also wish to change the column width, and faces for a specific use.  
+You may also wish to change the column width@comma{} and faces for a specific use.
 
 @lisp
      (grid-select :items my-list
@@ -262,7 +262,7 @@ You may also wish to change the column width, and faces for a specific use.
 @section Using grid-select
 
 There is only one function @samp{grid-select}.  It will use either @samp{grid-select-buffer} or
-@samp{grid-select-posframe} according to your settings, what you ask for or if you
+@samp{grid-select-posframe} according to your settings@comma{} what you ask for or if you
 are in a terminal.
 
 @samp{grid-select} takes multiple keywords. At a minimum it needs @samp{:items} and/or @samp{:action-list}.
@@ -278,7 +278,7 @@ The rest is related to behavior or appearance.
 @item
 @samp{:history-key}       A keyword to use to categorize history entries.
 @item
-@samp{:current-item}     The current active item that will be in the list, ie, buffer-name.
+@samp{:current-item}     The current active item that will be in the list@comma{} ie@comma{} buffer-name.
 @item
 @samp{:column-width}   The column width of the table.
 @item
@@ -288,9 +288,9 @@ The rest is related to behavior or appearance.
 @item
 @samp{:empty-face}        The face to use on empty-cells.
 @item
-@samp{:posframe}           Use posframe if > 0,  turn it off if < 1.
+@samp{:posframe}           Use posframe if > 0@comma{}  turn it off if < 1.
 @item
-@samp{:auto-select}        Auto-select if > 0,  turn it off if < 1.
+@samp{:auto-select}        Auto-select if > 0@comma{}  turn it off if < 1.
 @item
 @samp{:continue}            A recursive grid-select for actions.
 @item
@@ -305,11 +305,11 @@ give a buffer grid.  The same rules apply to @samp{:auto-select}.
 @section Continue
 
 Continue is an internal recursion for grid selects that do repeatable actions.
-As long as the choice was an action, it will continue to go.
+As long as the choice was an action@comma{} it will continue to go.
 
-Continue preserves the item list, so it does not change, It does maintain
+Continue preserves the item list@comma{} so it does not change@comma{} It does maintain
 the item-list stack so that the grid does not change shape with each recursion.
-The original item-list is stored in @samp{grid-select-item-list-stack}, and continues
+The original item-list is stored in @samp{grid-select-item-list-stack}@comma{} and continues
 to stay there for the duration of the grid-select instance.
 
 This does not work for actions like @samp{kill-buffer} which actually require that the
@@ -319,7 +319,7 @@ done externally to grid-select.
 @node List Order
 @section List Order
 
-List order is important, Select grid will start at the center and work
+List order is important@comma{} Select grid will start at the center and work
 outward so the most frequently desired items should be at the top of
 your list.  The first item will always be at the center under your cursor.
 
@@ -330,9 +330,9 @@ your list.  The first item will always be at the center under your cursor.
 @node Recent History Order
 @subsection Recent History Order
 
-If a @samp{:history-key} is given, grid select will add entries with that key to
+If a @samp{:history-key} is given@comma{} grid select will add entries with that key to
 it's history file.  The lists presented will be reordered in accordance with
-the order of the history file.  Additionally, if the @samp{:current-item} is provided
+the order of the history file.  Additionally@comma{} if the @samp{:current-item} is provided
 grid-select will ensure that it is not at the top of the list. The current-item
 might be the return values from @samp{buffer-name} or @samp{persp-curr-name} for instance.
 
@@ -340,12 +340,12 @@ The history functionality is stupid simple. Entries go into the history variable
 as a cons with the history-key and the selected choice. The list is written to
 a @samp{.el} file.  It is continually uniqified and limited in size.  All of which are
 variables which can be set.  The file is saved in \='emacs-user-directory\='.
-In all the use it has had, it has hardly grown. I'm always visiting the same
+In all the use it has had@comma{} it has hardly grown. I'm always visiting the same
 places and doing the same things. I think it will take it a long time to grow.
 The next set of projects will grow it a bit more.
 
 Finding the history for a given @samp{history-key} is just a filter on the list.  It
-could be done a few different and probably better ways, but this was super
+could be done a few different and probably better ways@comma{} but this was super
 simple to get it started.
 
 @example
@@ -358,7 +358,7 @@ simple to get it started.
 @section Posframe.
 
 The variable @samp{grid-select-use-posframe} defaults to true. If you like
-posframe that is all fine, even if you use a TUI every now and then.
+posframe that is all fine@comma{} even if you use a TUI every now and then.
 Posframe does not work in Terminal mode but @samp{grid-select} detects that and
 does the right thing.
 
@@ -368,7 +368,7 @@ needed or as you wish.
 @node Some simple Examples
 @section Some simple Examples
 
-Using grid select can be quite simple, here are some basics.
+Using grid select can be quite simple@comma{} here are some basics.
 All of these simply return a value.
 
 @lisp
@@ -381,7 +381,7 @@ All of these simply return a value.
                                (if (buffer-file-name buf)
                                    (buffer-name buf))))
                    (delete nil)))
-      
+
 (grid-select :items my-list)
 
 ;; change the column width.
@@ -404,20 +404,20 @@ All of these simply return a value.
 
 There are several font face sets defined. There are the original two
 defaults plus two warning face sets of different sizes. Plus the faces
-used by @samp{gs-fun} for buffer switching, and two more faces used by
+used by @samp{gs-fun} for buffer switching@comma{} and two more faces used by
 @samp{pers-topics} for perspective switching and selection of topics or topic
-templates. They work for me, but I'm sure they could be better. The
-default face comes in two sizes, one with the default font height and
+templates. They work for me@comma{} but I'm sure they could be better. The
+default face comes in two sizes@comma{} one with the default font height and
 one with a font height of 1.4. The buffer faces are set to a size of
 1.2. The two sizes of warning face sets are used by @samp{gs-fun-kill-buffer}
 and @samp{persp-topics-persp-kill}.  The default face is the default font size
 whatever that might be.
 
-All of these are set through their respective variables, so they can be
+All of these are set through their respective variables@comma{} so they can be
 changed as you wish. Grid-select also accepts the 3 fonts as optional
 parameters so they can also be changed as you wish.
 
-I'm sure there will be more font face sets, but this is a start.
+I'm sure there will be more font face sets@comma{} but this is a start.
 
 @node Actions (1)
 @section Actions
@@ -428,9 +428,9 @@ made.
 It also takes an @samp{:action-list} which is an alist of keywords and
 functions.
 
-If given @samp{:items}, @samp{:action} and @samp{:action-list} it will add the action-list
+If given @samp{:items}@comma{} @samp{:action} and @samp{:action-list} it will add the action-list
 keywords to the item list after it is ordered by most recent use if a
-@samp{"history-key} is provided. If an item from the @samp{:action-list} is chosen, it
+@samp{"history-key} is provided. If an item from the @samp{:action-list} is chosen@comma{} it
 will call that function. If not it will call the @samp{:action} function if
 there is one.
 
@@ -441,7 +441,7 @@ There are multiple examples of this in @uref{https://codeberg.org/ZeniesQis/gs-f
 
 @lisp
 (defun gs-fun-windows ()
-  "A grid-select to split, balance and delete windows.
+  "A grid-select to split@comma{} balance and delete windows.
 Uses \='grid-select-actions\=' instead of grid-select."
   (interactive)
   (let ((action-list '((balance . balance-windows)
@@ -449,20 +449,20 @@ Uses \='grid-select-actions\=' instead of grid-select."
                        (split-below . split-window-below)
                        (delete-others . delete-other-windows)
                        (delete . delete-window))))
-    
+
     (grid-select :action-list action-list
                  :grid-face 'grid-select-grid-faceL
                  :current-face 'grid-select-current-faceL
                  :empty-face'grid-select-empty-faceL)))
 @end lisp
 
-Here are some more examples using items, action and action-list
+Here are some more examples using items@comma{} action and action-list
 
-The function @samp{persp-topics-persp-kill} is recursive, it will continue to present
+The function @samp{persp-topics-persp-kill} is recursive@comma{} it will continue to present
 selections until it is cancelled.  This makes it easy clean up your perspectives.
 
 The function @samp{gs-fun-kill-buffers} works similarly for cleaning up buffers.  Both
-functions use a warning face set, which is obviously cautionary.
+functions use a warning face set@comma{} which is obviously cautionary.
 
 @lisp
 (defvar persp-topics-persp-switch-action-list
@@ -475,8 +475,8 @@ functions use a warning face set, which is obviously cautionary.
 
 (defun persp-topics-persp-switch ()
   "The same as persp-switch but with defineable actions.
-By default the actions are Topics, Quick and Kill. This makes it easy to
-select a topic and go, create a new quick topic or kill a perspective
+By default the actions are Topics@comma{} Quick and Kill. This makes it easy to
+select a topic and go@comma{} create a new quick topic or kill a perspective
 you are done with."
   (interactive)
   (message "Switch Perspectives.")
@@ -529,19 +529,19 @@ There is only one function. I hope you like it.
 @node Summary
 @section Summary
 
-As it is, grid-select works very nicely and I'm very happy with it. I
+As it is@comma{} grid-select works very nicely and I'm very happy with it. I
 never imagined it would turn out so nice. It is very similar to Xmonad's
-grid-select, Maybe better with the most recent behaviors added.
+grid-select@comma{} Maybe better with the most recent behaviors added.
 
 If a UI person would like to create a set of font faces for grid select
 That would be truly wonderous. I think that one of the biggest
 improvements would be a set of font faces with accessibility in mind. I
-continue to experiment and create new ones, but I'm no expert at it, I
+continue to experiment and create new ones@comma{} but I'm no expert at it@comma{} I
 go a little bit by hasard.
 
 I've looked at trying to use @samp{Consult} as a backend but the best way for
 that to happen is to integrate grid-select into completing read. I don't think
-that will work, or is necessary. I may just
+that will work@comma{} or is necessary. I may just
 need to connect to the @samp{Consult} sources and write my own @samp{with-preview}
 type thing.
 
@@ -554,7 +554,7 @@ GS-fun is a sort of incubator project for grid-select and can be  found @uref{ht
 My @uref{https:/codeberg.org/ZeniesQis/persp-topics.git, persp-topics} project uses grid-select also and is the primary reason
 that I wrote Grid-select in the first place.
 
-I will happily accept ideas, suggestions and contributions.
+I will happily accept ideas@comma{} suggestions and contributions.
 
 I hope you enjoy this package as much as I do.
 Have fun.

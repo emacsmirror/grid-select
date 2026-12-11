@@ -1,0 +1,3 @@
+(grid-select
+ :fetcher codeberg
+ :repo "ZeniesQis/grid-select.git")

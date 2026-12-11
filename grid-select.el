@@ -10,10 +10,10 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
-;; This program is free software; you can redistribute it and/or modify
-;; it under the terms of the GNU General Public License as published by
-;; the Free Software Foundation, either version 3 of the License, or
-;; (at your option) any later version.
+;; This program is free software; you can redistribute it and/or
+;; modify it under the terms of the GNU General Public License as
+;; published by the Free Software Foundation, either version 3 of
+;; the License, or (at your option) any later version.
 
 ;; This program is distributed in the hope that it will be useful,
 ;; but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -21,7 +21,8 @@
 ;; GNU General Public License for more details.
 
 ;; You should have received a copy of the GNU General Public License
-;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+;; along with this program.
+;; If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
 
@@ -66,45 +67,49 @@
 
 ;; Basic functionality.
 ;;
-;; A list of items and their coordinates in a grid is created following
-;; the sequences above. That list is then used to destructively fill an
-;; empty matrix created to the proper size. The size of the matrix is
-;; always an odd sized square 1x1, 3x3, 5x5. A list that matches the
-;; number of cells exactly will result in a fully populated square
-;; table. Fewer items will cause the corners and edges to be empty. As
-;; an example, a list of 13 items will result in a diamond pattern
-;; within the grid.
+;; A list of items and their coordinates in a grid is created
+;; following the sequences above. That list is then used to
+;; destructively fill an empty matrix created to the proper size.
+;; The size of the matrix is always an odd sized square 1x1, 3x3,
+;; 5x5. A list that matches the number of cells exactly will result
+;; in a fully populated square table. Fewer items will cause the
+;; corners and edges to be empty. As an example, a list of 13 items
+;; will result in a diamond pattern within the grid.
 ;;
-;; The final result is a list of rows in an odd numbered square matrix.
-;; That list of rows is then fed to make-vtable to construct a table.
+;; The final result is a list of rows in an odd numbered square
+;; matrix. That list of rows is then fed to make-vtable to
+;; construct a table.
 ;;
 ;; There is a read-key loop which then runs in order to intercept
-;; input events. Arrows will move around the grid. Return/Enter chooses
-;; an item. Esc or C-g exits.
+;; input events. Arrows will move around the grid. Return/Enter
+;; chooses an item. Esc or C-g exits.
 ;;
-;; The default way of filtering is with an accumulated string. The behavior
-;; can be changed with the variable =grid-select-accumulate-filter-string=.
+;; The default way of filtering is with an accumulated string. The
+;; behavior ;; can be changed with the variable
+;; grid-select-accumulate-filter-string.
 ;;
-;; Each successive letter narrows the choices, but the list is filtered
-;; with a growing string of letters which only matches if the string
-;; created by them exists within the choices.
+;; Each successive letter narrows the choices, but the list is
+;; filtered with a growing string of letters which only matches if
+;; the string created by them exists within the choices.
 ;;
-;; The second way, The filter does not accumulate. The first letter narrows
-;; the selection, and another letter will narrow it again. This is a bit
-;; like =orderless=, the letters do not need to be next to each other to
-;; match. It's also a little slow when you know what you want.
+;; The second way, The filter does not accumulate. The first letter
+;; narrows the selection, and another letter will narrow it again.
+;; This is a bit like =orderless=, the letters do not need to be next
+;; to each other to match. It's also a little slow when you know what
+;; you want.
 ;;
 ;; With a list ='(messages items foo bar baz)=, both methods would
 ;; narrow the list to ='messages items'= with just the 'e'.
 ;;
-;; With accumulation on, then typing an s would narrow it to 'messages'.
-;; With accumulation off,  it would continue to match both.
+;; With accumulation on, then typing an s would narrow it to
+;; 'messages'. With accumulation off,  it would continue to match
+;; both.
 ;;
-;; In either case, =backspace= results in returning to the previous selection
-;; of choices.
+;; In either case, =backspace= results in returning to the previous
+;; selection of choices.
 ;;
-;; At present the search filters the full list each time, using the full
-;; filter string. so "es" only looks for "es" as in "messages".
+;; At present the search filters the full list each time, using the
+;; full filter string. so "es" only looks for "es" as in "messages".
 ;;
 ;; To use grid-select insure it is in your load-path and require it.
 ;;
@@ -119,22 +124,24 @@
 ;; Depending on your prefrences, you may wish to set the variable
 ;; 'grid-select-accumulate-filter-string' to t. This changes the filtering
 ;; of the choices to use an accumulated string for each subsequent
-;; filter. The default is nil, which searches the current items with a
-;; single character.
+;; filter. The default is nil, which searches the current items
+;; with a single character.
 ;;
 ;; (setq grid-select-accumulate-filter-string t)
 ;;
-;; Grid select has three faces that can be set to whatever you like. There
-;; are settings for them. There are just a few faces supplied that should
-;; work for light and dark themes.
+;; Grid select has three faces that can be set to whatever you like.
+;; There are settings for them. There are just a few faces supplied
+;; that should work for light and dark themes.
 
-;; You can also pass faces to =grid-select= when you invoke it so it is easy
-;; to create grids that look very different from one another according to use.
+;; You can also pass faces to =grid-select= when you invoke it so it
+;; is easy to create grids that look very different from one another
+;; according to use.
 
 ;; =grid-select-grid-face= is for all the cells with values. The
-;; =grid-select-current-face= is for the cell where the cursor is and the
-;; =grid-select-empty-face= is for the empty cells. The empty face tends to
-;; work best if it's just the default so that they remain invisible.
+;; =grid-select-current-face= is for the cell where the cursor is and
+;; the =grid-select-empty-face= is for the empty cells. The empty face
+;; tends to work best if it's just the default so that they remain
+;; invisible.
 ;;
 ;; (setq grid-select-grid-face <my defface>)
 ;; (setq grid-select-current-face <my highlighted face>)
@@ -146,7 +153,8 @@
 ;;
 ;; (grid-select :items my-list)
 ;;
-;; You may also wish to change the column width and faces for a specific use.
+;; You may also wish to change the column width and faces for a
+;; specific use.
 ;;
 ;; (grid-select :items my-list
 ;;              :column-width 12
@@ -169,15 +177,16 @@
 (defvar grid-select-item-list-stack nil
   "A stack of list items starting with the list given.
 As the list is filtered, the last list is pushed to the stack. A
-backspace pops the last list returning to the previous list. The filter
-is one character at a time. So that it is an orderless filter.")
+backspace pops the last list returning to the previous list. The
+filter is one character at a time. So that it is an orderless
+filter.")
 
 (defvar grid-select-accumulate-filter-string nil
   "When true, Accumulate a filter string.
 The letters typed will accumulate in a filter string. In usage this
 means that when the grid is filtered it will filter for letter
-combinations. Typing e will result in a grid with choices that have the
-letter e. Typing s next would result in choices which have es.
+combinations. Typing e will result in a grid with choices that have
+the letter e. Typing s next would result in choices which have es.
 
 If this setting is false, the choices will narrow to choices with e
 and typing s would narrow that already narrowed selection to choices
@@ -235,36 +244,43 @@ previous list of choices.")
       (require 'posframe)
       (declare-function 'posframe-workable-p "posframe.el")
       (declare-function 'posframe-show "posframe.el")
-      (declare-function 'posframe-poshandler-frame-center "posframe.el")
+      (declare-function 'posframe-poshandler-frame-center
+                        "posframe.el")
       (declare-function 'posframe-hide "posframe.el")
-      ;; putting a # here causes warnings, better to treat them as symbols.
+      ;; putting a # here causes warnings,
+      ;; better to treat them as symbols.
       (setq grid-select-posframe-workable-p 'posframe-workable-p)
       (setq grid-select-posframe-show 'posframe-show)
       (setq grid-select-posframe-hide 'posframe-hide)
       ;; if it is set already, set it to what it is.
-      (setq grid-select-use-posframe (if (not grid-select-use-posframe) 1 grid-select-use-posframe))))
+      (setq grid-select-use-posframe
+            (if (not grid-select-use-posframe)
+                1
+              grid-select-use-posframe))))
 
 ;; a rule for the grid-select buffer to display at the bottom.
-(add-to-list 'display-buffer-alist
-             '("\\*grid-select\\*" (display-buffer-at-bottom
-                                  display-buffer-in-previous-window
-                                  display-buffer-in-direction)
-               (body-function . select-window)
-               (window-height . (lambda (win) (fit-window-to-buffer win 30 7)))
-               (window-width .  .40)
-               ;; (preserve-size . (nil . t))
-               (direction . below)
-               (side . right)
-               (slot . 1)
-               (dedicated . t)
-               (window-parameters . ((dedicated . t)
-                                     (split-window . #'ignore)
-                                     (no-other-window . t)
-                                     (mode-line-format . none)))))
+(add-to-list
+ 'display-buffer-alist
+ '("\\*grid-select\\*"
+   (display-buffer-at-bottom
+    display-buffer-in-previous-window
+    display-buffer-in-direction)
+   (body-function . select-window)
+   (window-height . (lambda (win) (fit-window-to-buffer win 30 7)))
+   (window-width .  .40)
+   ;; (preserve-size . (nil . t))
+   (direction . below)
+   (side . right)
+   (slot . 1)
+   (dedicated . t)
+   (window-parameters . ((dedicated . t)
+                         (split-window . #'ignore)
+                         (no-other-window . t)
+                         (mode-line-format . none)))))
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; Tabulated list mode.
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (define-derived-mode grid-select-mode
   tabulated-list-mode "grid-select"
@@ -313,18 +329,19 @@ Returns the action list in any case."
         (append (list action) action-list)
       action-list)))
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; Build a sparce matrix in a spiral from the center.
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (defun grid-select-give-next-coord (&optional cons-coord)
   "Give a full sequence of coordinates for a spiral ring.
-Given a CONS-COORD, a cons with an X and Y starting with (0 . 0), give
-the next coordinate in the sequence of coordintates for that ring.
+Given a CONS-COORD, a cons with an X and Y starting with (0 . 0),
+give the next coordinate in the sequence of coordintates for that
+ring.
 
 This resulting list will be used to fill a matrix of empty strings
-which are then replaced with the values from the list from the center out.
-The basic series is (x,y) -> (y,-x).
+which are then replaced with the values from the list from the center
+out. The basic series is (x,y) -> (y,-x).
 
 Each ring, takes N passes until x = y = (abs x) = (abs y). Each ring
 takes multiple passes with transitions at each series of 4."
@@ -338,10 +355,13 @@ takes multiple passes with transitions at each series of 4."
 
     (cond
      ((not cons-coord) (cons X Y))
-     ((and (= X Y 0) ) (cons (+ X 1) 0)) ;; special() for (0 0) Start first ring.
-     ((and (> X 0) (> Y 0) (= X Y)) (cons (+ X 1) 0)) ;; start next ring.
+     ;; special() for (0 0) Start first ring.
+     ((and (= X Y 0) ) (cons (+ X 1) 0))
+     ;; start next ring.
+     ((and (> X 0) (> Y 0) (= X Y)) (cons (+ X 1) 0))
      ((and (> X 0) (= Y 0)) (cons X (+ Y 1)))
-     ((and (> X 0) (> Y 0) (> X Y)) (cons Y X)) ;; invert for second half.
+     ;; invert for second half.
+     ((and (> X 0) (> Y 0) (> X Y)) (cons Y X))
      ((and (> X 0) (> Y 0) (< X Y)) (cons (+ X 1) Y))
      ((and (> X 0) (> Y 0) (not (< X Y)) (cons Y (+ X 1))))
      (t (cons X Y)))))
@@ -397,10 +417,11 @@ Used by mapc for the side affect of modifying the matrix."
 
 (defun grid-select-make-grid (items &optional size)
   "Make a grid which holds ITEMS ordering items from the center out.
-The grid SIZE should be an odd numbered square such that it always has a
-center. Everything looks and behaves better if the minimum size is 3 rather
-than 1. Center is both the X and Y offset needed to create 0,0. For instance
-in a 3x3 that will be 2,2 and a 5x5 will be 3,3, etc."
+The grid SIZE should be an odd numbered square such that it always
+has a center. Everything looks and behaves better if the minimum size
+is 3 rather than 1. Center is both the X and Y offset needed to create
+0,0. For instance in a 3x3 that will be 2,2 and a 5x5 will be 3,3,
+etc."
 
   (let* ((item-count (length items))
          (size (or size
@@ -416,9 +437,9 @@ in a 3x3 that will be 2,2 and a 5x5 will be 3,3, etc."
 
     matrix))
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; Movement: Where are we in the tabulated-list a where can we go?
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (defun grid-select-get-center ()
   "Get the center column/row from the current matrix."
@@ -550,9 +571,9 @@ the work-around."
             (grid-select-range 0 row-range))))
 
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; Formatting and propertizing
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (defun grid-select-propertize-cell (value row-num col-num)
   "Propertize a cell VALUE based on ROW-NUM and COL-NUM."
@@ -602,15 +623,15 @@ detect empty cells."
       grid-select-current-face)
      (t grid-select-grid-face))))
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;;  Make the table.
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (defun grid-select-make-columns-def (size column-width)
   "Create a vector of SIZE column definitions with COLUMN-WIDTH.
 Tabulated list requires column definition which is a list consisting
-of a name, a width and a boolean to indicate sorting.
-Here the 0 indexed column number is the name."
+of a name, a width and a boolean to indicate sorting. Here the 0
+indexed column number is the name."
   (vconcat
    (mapcar (lambda (n)
              (list
@@ -626,7 +647,7 @@ REMEMBER-POS when we are just re-rendering for movement."
 (defun grid-select-make-table (items &optional column-width size)
   "Create and populate a select grid buffer.
 PROMPT is a heading, ITEMS is a list of the selection items to
-display, COLUMN-WIDTH is an overiding column width from the default.
+display,COLUMN-WIDTH is an overiding column width from the default.
 Also carrying forward any fonts that may have been \='setq-local\='.
 SIZE indicates the desired size over the calculated size."
   (let* ((grid-select-grid (grid-select-make-grid items size))
@@ -658,9 +679,9 @@ SIZE indicates the desired size over the calculated size."
     (tabulated-list-print)
     (grid-select-move-to-center size)))
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; The grid-select interactive functions.
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (cl-defun grid-select (&key items action action-list
                             column-width
@@ -677,37 +698,39 @@ SIZE indicates the desired size over the calculated size."
 An alternative to select lists. Provides a selection list as a grid
 and returns the choice.
 
-ITEMS is a list of strings or symbols to choose from. ITEMS may be nil,
-if an ACTION-LIST is provided. If neither are provided `grid-select'
-does nothing. ACTION is a function to call with choice.
+ITEMS is a list of strings or symbols to choose from. ITEMS may be
+nil,if an ACTION-LIST is provided. If neither are provided
+`grid-select'does nothing. ACTION is a function to call with choice.
 
 ACTION-LIST is an alist of key values in a cons, where the values are
 functions that take no arguments.
 
-The keys in the ACTION-LIST will be appended to the item-list. This will
-cause them to always be on the outer edges of the `grid-select'. When
-chosen the function associated with the key will be called. If there is
-no match in the action-list, and there is an ACTION function defined, it
-will be called with the value of the selection. In all cases the choice
-is returned.
+The keys in the ACTION-LIST will be appended to the item-list. This
+will cause them to always be on the outer edges of the `grid-select'.
+When chosen the function associated with the key will be called. If
+there is no match in the action-list, and there is an ACTION function
+defined,it will be called with the value of the selection. In all
+cases the choice is returned.
 
 Use COLUMN-WIDTH if given.
 
-GRID-FACE, CURRENT-FACE and EMPTY-FACE will over-ride the default faces.
+GRID-FACE, CURRENT-FACE and EMPTY-FACE will over-ride the default
+faces.
 
-USE-COMPLETING-READ says to use completing read to present the lists instead
-of using a grid.
+USE-COMPLETING-READ says to use completing read to present the lists
+instead of using a grid.
 
-POSFRAME overides the setting in \='grid-select-use-posframe\='. If it is greater
-than 0 a posframe will be used, if 0 or less a buffer will be displayed.
+POSFRAME overides the setting in \='grid-select-use-posframe\='. If it is
+greater than 0 a posframe will be used, if 0 or less a buffer
+will be displayed.
 
-HISTORY KEY is a key to use for values when saving selection history and
-ordering items in recently selected order. If no key is specified no
-history is kept and Items will be given in their original order.
+HISTORY KEY is a key to use for values when saving selection history
+and ordering items in recently selected order. If no key is specified
+no history is kept and Items will be given in their original order.
 
-CURRENT-ITEM is the value of the currently used item in the select-list.
-For buffers that would be the buffer name of the current buffer.
-Or the `persp-name' of the current perspective for instance.
+CURRENT-ITEM is the value of the currently used item in the
+select-list. For buffers that would be the buffer name of the current
+buffer. Or the `persp-name' of the current perspective for instance.
 
 AUTO-SELECT true causes `grid-select' to automatically select the last
 item if filtering has reduced it to one non-nil item.
@@ -725,16 +748,17 @@ the choice. Otherwise grid select continues until cancelled."
                      action action-list history-key)))
 
     (when (< 0 (length all-items))
-      (grid-select--process-grid-select all-items
-                             :column-width column-width
-                             :grid-face grid-face
-                             :current-face current-face
-                             :empty-face empty-face
-                             :posframe posframe
-                             :auto-select auto-select
-                             :continue continue
-                             :process-choice-fn choice-fn
-                             :use-completing-read use-completing-read))))
+      (grid-select--process-grid-select
+       all-items
+       :column-width column-width
+       :grid-face grid-face
+       :current-face current-face
+       :empty-face empty-face
+       :posframe posframe
+       :auto-select auto-select
+       :continue continue
+       :process-choice-fn choice-fn
+       :use-completing-read use-completing-read))))
 
 (defun grid-select-create-process-choice-fn (action action-list history-key)
   "Create a lambda function which takes a selection and processes it.
@@ -769,13 +793,19 @@ action was called and nil otherwise."
           (or al-action action))
       nil)))
 
-(cl-defun grid-select--process-grid-select (items &key column-width
-                                       grid-face current-face empty-face
-                                       posframe auto-select continue
-                                       process-choice-fn
-                                       keep-item-stack
-                                       size posframe
-                                       use-completing-read)
+(cl-defun grid-select--process-grid-select
+    (items &key
+           column-width
+           current-face
+           grid-face
+           empty-face
+           auto-select
+           continue
+           process-choice-fn
+           keep-item-stack
+           size
+           posframe
+           use-completing-read)
 
   "Handle calls to create a selection grid using ITEMS.
 Uses process-choice-fn to handle actions and saving of choice history.
@@ -784,8 +814,8 @@ USE-COMPLETING read says to use completing read to present the lists
 instead of using a grid.
 
 If CONTINUE is true, recurses until the choice is not, or there was no
-action. The new item list is popped from the stack. Read-keys pushed the
-last selection list on the stack before terminating.
+action. The new item list is popped from the stack. Read-keys pushed
+the last selection list on the stack before terminating.
 
 SIZE is used to force or keep a grid size.
 
@@ -795,35 +825,37 @@ same size as the last table.
 
 This gives the appearance of `grid-select' saving state.
 
-See the doc for `grid-select' function for explanations of COLUMN-WIDTH,
-GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
+See the doc for `grid-select' function for explanations of
+COLUMN-WIDTH,GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and
+AUTO-SELECT."
 
-  ;; This is wack. Save the currently selected frame so we can return to
-  ;; it after posframe is done. Otherwise the next posframe will be
+  ;; This is wack. Save the currently selected frame so we can return
+  ;; to it after posframe is done. Otherwise the next posframe will be
   ;; unusable. After the first posframe, the selected frame will be a
   ;; minibuffer which absolutely does not work. The workable function
-  ;; saves us by just not allowing the attempt. We get through
-  ;; the gate by saving our starting frame and returning to it
-  ;; each time.
+  ;; saves us by just not allowing the attempt. We get through the
+  ;; gate by saving our starting frame and returning to it each time.
 
   (let* ((current-frame (selected-frame))
          (choice (if use-completing-read
                      (grid-select--list-select items)
-                   (grid-select--grid-select items
-                                  :column-width column-width
-                                  :grid-face grid-face
-                                  :current-face current-face
-                                  :empty-face empty-face
-                                  :posframe posframe
-                                  :auto-select auto-select
-                                  :size size
-                                  :keep-item-stack keep-item-stack)))
+                   (grid-select--grid-select
+                    items
+                    :column-width column-width
+                    :grid-face grid-face
+                    :current-face current-face
+                    :empty-face empty-face
+                    :posframe posframe
+                    :auto-select auto-select
+                    :size size
+                    :keep-item-stack keep-item-stack)))
 
-         ;; I was hoping I could focus the correct buffer/window/frame.
-         ;; then return to the posframe.  But it's complicated even when
-         ;; it works I've then lost the posframe. I think I need to step
-         ;; further back if I want to keep a posframe and continue using
-         ;; it for subsequent calls without blinking inbetween.
+         ;; I was hoping I could focus the correct
+         ;; buffer/window/frame. Then return to the posframe. But it's
+         ;; complicated even when it works I've then lost the posframe.
+         ;; I think I need to step further back if I want to keep a
+         ;; posframe and continue using it for subsequent calls without
+         ;; blinking inbetween.
 
          ;; (when choice
          ;;   (grid-select-funcall-with-frame
@@ -840,30 +872,30 @@ GRID-FACE, CURRENT-FACE EMPTY-FACE POSFRAME and AUTO-SELECT."
 
      ;; recurse to continue.
      ((and processed-action continue)
-      (grid-select--process-grid-select (pop grid-select-item-list-stack)
-                             :size (length grid-select-current-matrix)
-                             :keep-item-stack t
-                             :column-width column-width
-                             :grid-face grid-face
-                             :current-face current-face
-                             :empty-face empty-face
-                             :posframe posframe
-                             :auto-select auto-select
-                             :continue continue
-                             :process-choice-fn process-choice-fn
-                             :use-completing-read use-completing-read))
+      (grid-select--process-grid-select
+       (pop grid-select-item-list-stack)
+       :size (length grid-select-current-matrix)
+       :keep-item-stack t
+       :column-width column-width
+       :grid-face grid-face
+       :current-face current-face
+       :empty-face empty-face
+       :posframe posframe
+       :auto-select auto-select
+       :continue continue
+       :process-choice-fn process-choice-fn
+       :use-completing-read use-completing-read))
 
      (t (grid-select-terminate-grid choice posframe)))))
 
 
 (defun grid-select-terminate-grid (choice posframe)
-  "Quit the buffer and return the CHOICE Quit window if not POSFRAME.
+  "Quit the buffer and return the CHOICE if not POSFRAME.
 
-It will try come here multiple times, if allowed, as the recursion
-unwinds. So we have to check that we are in our buffer. A `quit-window'
-is not sufficient we need to kill the buffer before it behaves well. either
-way terminates the recursion unwinding also. Not sure why `quit-window' t
-doesn't work as well as `kill-buffer'."
+It will try come here multiple times as the recursion unwinds. So we
+have to check that we are in our buffer. A `quit-window' is not
+sufficient we need to kill the buffer before it behaves well. Either
+way terminates the recursion unwinding also."
   (let* ((posframe (or posframe grid-select-use-posframe))
          (posframe (if (and posframe (booleanp posframe))
                        1 posframe)))
@@ -872,24 +904,31 @@ doesn't work as well as `kill-buffer'."
     (when (and posframe (> 1 posframe))
       (message "Current buffer %s" (current-buffer))
       (when (get-buffer grid-select-buffer)
-        (kill-buffer grid-select-buffer)
-        ;;(quit-window t)
-        )))
+        ;; Not sure why (`quit-window' t) doesn't work as well as
+        ;; `kill-buffer'. I wanted to quit window and not kill buffer.
+        ;; But no...That was the worst behaved of all.
+        (kill-buffer grid-select-buffer))))
   choice)
 
-(cl-defun grid-select--grid-select (items &key column-width
-                               grid-face current-face empty-face
-                               posframe auto-select
-                               keep-item-stack
-                               size)
+(cl-defun grid-select--grid-select
+    (items &key
+           column-width
+           grid-face
+           current-face
+           empty-face
+           posframe
+           auto-select
+           keep-item-stack
+           size)
 
   "Create a buffer and make the grid select menu.
 
 Use COLUMN-WIDTH if given. GRID-FACE, CURRENT-FACE and EMPTY-FACE will
-over-ride the default faces. If POSFRAME is given, that will overide the
-setting in \='grid-select-use-posframe\='. If it is greater than 0 a posframe will
-be used, if 0 or less a buffer will be displayed. ITEMS are arranged
-within the grid from the center outward.
+over-ride the default faces. If POSFRAME is given, that will overide
+
+the setting in \='grid-select-use-posframe\='. If it is greater than 0 a
+posframe will be used, if 0 or less a buffer will be displayed.
+ITEMS are arranged within the grid from the center outward.
 
 Process-choice-fn is a function which will call any actions needed and
 save the choice to history as needed. It returns t if an action was
@@ -900,9 +939,11 @@ called or nil if there was no action."
          (current-face (or current-face grid-select-current-face))
          (empty-face   (or empty-face grid-select-empty-face))
          (column-width (or column-width grid-select-default-col-width))
-         (_ (message "posframe came in as: %d" (if posframe posframe -888)))
+         (_ (message "posframe came in as: %d"
+                     (if posframe posframe -888)))
          (posframe (grid-select-possibool posframe))
-         (_ (message "posframe possibool: %d" (if posframe posframe -444)))
+         (_ (message "posframe possibool: %d"
+                     (if posframe posframe -444)))
          ;; Normalize to -1 or 1.
          (use-posframe (cond
                         ((not (display-graphic-p)) -1)
@@ -920,14 +961,14 @@ called or nil if there was no action."
                         (t grid-select-auto-select))))
 
 
-    ;; This code used to delete the buffer and start over. That does not
-    ;; work, nor does using posframe-delete. both will end with a
-    ;; recursive delete of all buffers in the frame. So don't do it. So
-    ;; we reuse the buffer, and we hide the frame. The buffer view,
+    ;; This code used to delete the buffer and start over. That does
+    ;; not work, nor does using posframe-delete. both will end with a
+    ;; recursive delete of all buffers in the frame. So don't do it.
+    ;; So we reuse the buffer, and we hide the frame. The buffer view,
     ;; quits the window.
     ;;
-    ;; After the first time, it'll be read-only So change that so we can
-    ;; erase it and and refill it with the tabulated list.
+    ;; After the first time, it'll be read-only So change that so we
+    ;; can erase it and and refill it with the tabulated list.
 
     (set-buffer (get-buffer-create grid-select-buffer))
     (setq-local buffer-read-only nil)
@@ -938,7 +979,8 @@ called or nil if there was no action."
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-auto-select auto-select)
 
-    (message "doing posframe? %d logic: %s" use-posframe (> use-posframe 0))
+    (message "doing posframe? %d logic: %s"
+             use-posframe (> use-posframe 0))
     (if (> use-posframe 0)
         (grid-select-posframe items column-width size)
       (grid-select-buffer items column-width size))
@@ -983,11 +1025,12 @@ argument SIZE is to over-ride the calculated size of the grid."
   (grid-select-mode))
 
 ;;---------------------------------------------------------------
+
 ;; A chained grid-select Shows how the selected-frame is all wrong and
-;; posframe stops working with chained grids. Leaving here, so I can ask
-;; the dev to take a look at the posframe usage here.
+;; posframe stops working with chained grids. Leaving here, so I can
+;; ask ;; the dev to take a look at the posframe usage here.
 ;; process-select-grid above saves the selected frame and resets it
-;; after every grid.  Elisp> (grid-select-foo)
+;; after every grid. Elisp> (grid-select-foo)
 ;;
 
 (defun grid-select-foo (&optional posframe)
@@ -1071,10 +1114,11 @@ and causes a re-render as well. Recurses until a choice is made or
 the `grid-select' is cancelled."
 
   ;; This is auto select. bypass read-key and emulate a return (13)
-  (let* ((last-item-selected (if (and grid-select-auto-select ;; auto-select is on.
-                                      (equal 1 (length items))  ;; There is only one.
-                                      (car items))
-                                 t nil))) ;; its not nil.
+  (let* ((last-item-selected
+          (if (and grid-select-auto-select ;; auto-select is on.
+                   (equal 1 (length items))  ;; There is only one.
+                   (car items))
+              t nil))) ;; its not nil.
 
     (when (not keep-item-stack)
       (setq grid-select-item-list-stack nil))
@@ -1105,11 +1149,12 @@ the `grid-select' is cancelled."
                      nil))
 
            ;; add a character to filter by.
-           (new-filter-string (if (and (characterp event)
-                                       (> event 31)
-                                       (< event 127))
-                                  (concat filter-string (string event))
-                                filter-string))
+           (new-filter-string
+            (if (and (characterp event)
+                     (> event 31)
+                     (< event 127))
+                (concat filter-string (string event))
+              filter-string))
 
            ;; subtract a character to filter by. pop later...
            (new-filter-string (if (eq event 127)    ; Backspace
@@ -1173,8 +1218,8 @@ ie. someone filtered, and then arrowed to a selection."
 
 (defun grid-select-filter (item-list filter)
   "Filter a ITEM-LIST using a FILTER string.
-if an item has the FILTER substring in it, it will remain in the
-list. Insures that the values are strings when it searches them."
+if an item has the FILTER substring in it, it will remain in the list.
+Insures that the values are strings when it searches them."
   (if filter
       (delete nil
               (mapcar (lambda (x)
@@ -1205,9 +1250,9 @@ if MOVED or the ITEMS are not the same as the NEW-ITEMS."
 
     (grid-select-re-render new-items (length grid-select-current-matrix) t)))
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; Item list history, order by most recent.
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 
 (defun grid-select-some-intersection-pred (value test-list)
   "Find if VALUE is in TEST-LIST return it if so."
@@ -1234,7 +1279,8 @@ quotes. It's probably only aesthetic but I like pretty data."
 
 (defun grid-select-format-setq-list (name cons-list)
   "Format a setq NAME for a stringified list of things, given by FN.
-Argument CONS-LIST is a list of cons to be printed with values quoted."
+Argument CONS-LIST is a list of cons to be printed with values
+quoted."
   (concat
    (format
     "(setq %s \n'(" name)
@@ -1243,8 +1289,8 @@ Argument CONS-LIST is a list of cons to be printed with values quoted."
 
 (defun grid-select-persist-history (var-name history file-name size)
   "Persist the buffer history in the \='user-emacs-directory\='.
-Creates an elisp file named FILE-NAME in the \='emacs-user-directory\='
-with the HISTORY set to VAR-NAME."
+Creates an elisp file named FILE-NAME in the
+\='emacs-user-directory\=' with the HISTORY set to VAR-NAME."
   (with-temp-file (grid-select-history-file file-name)
     (insert
      (format
@@ -1253,8 +1299,9 @@ with the HISTORY set to VAR-NAME."
 
      ";;; Commentary: The save of history for recent list ordering.\n"
      ";;; Code:\n"
-     (grid-select-format-setq-list var-name
-                        (take size (seq-uniq history)))
+     (grid-select-format-setq-list
+      var-name
+      (take size (seq-uniq history)))
 
      (format ";;; %s ends here." file-name))))
 
@@ -1286,9 +1333,15 @@ with the HISTORY set to VAR-NAME."
 CURRENT-ITEM will be moved to the end of the list if it appears
 at the beginning."
   (let* ((item-history (grid-select-get-history history))
-         (full-list (seq-uniq (append item-history item-list)))
-         (intersection (grid-select-ordered-intersection full-list item-list))
-         (recent-list (grid-select-maybe-move-first-to-last intersection current-item)))
+         (full-list (seq-uniq (append
+                               item-history
+                               item-list)))
+         (intersection (grid-select-ordered-intersection
+                        full-list
+                        item-list))
+         (recent-list (grid-select-maybe-move-first-to-last
+                       intersection
+                       current-item)))
     recent-list))
 
 (defun grid-select-save-history (item key)
@@ -1298,8 +1351,8 @@ This will save any action names as well but those
 will never appear in a buffer list, so will always
 fall out when getting the list ordered by most recent."
   (when (and item key)
-    (setq grid-select-history (append (list (cons key (format "%s" item)))
-                           grid-select-history))
+    (setq grid-select-history
+          (append (list (cons key (format "%s" item))) grid-select-history))
     (grid-select-persist-history
      "grid-select-history"
      grid-select-history
@@ -1309,9 +1362,9 @@ fall out when getting the list ordered by most recent."
 
 (grid-select-load-history grid-select-history-file-name)
 
-;;---------------------------------------------------------------------
+;;------------------------------------------------------------------
 ;;  Testing.
-;;---------------------------------------------------------------------
+;;------------------------------------------------------------------
 
 ;; (setq item-list1 '(one))
 ;; (setq item-list2 '(one two))
@@ -1346,7 +1399,9 @@ fall out when getting the list ordered by most recent."
                     mome raths outgrabe))))
 
     (message "grid-select-test : %s"
-             (grid-select :items items :column-width 20 :posframe 0))))
+             (grid-select :items items
+                          :column-width 20
+                          :posframe 0))))
 
 (defun grid-select-test-posframe (&optional items)
   "A test of `grid-select' which takes an optional list of ITEMS."
@@ -1372,41 +1427,47 @@ fall out when getting the list ordered by most recent."
     (message "grid-select-test : %s"
              (grid-select :items items))))
 
-;;---------------------------------------------------------------------
+;;----------------------------------------------------------------
 ;;  Display-buffer-alist for the buffer view of grid select.
-;;---------------------------------------------------------------------
+;;----------------------------------------------------------------
 
 ;; add to the display-buffer alist so the buffer grid-select will
 ;; choose to display at the bottom.
-(add-to-list 'display-buffer-alist
-             '(("\\*grid-select\\*"
-                (display-buffer-at-bottom)
-                (dedicated . t)
-                (window-height . (lambda (win) (fit-window-to-buffer
-                                           win
-                                           (floor (frame-height) 5))) ))))
+(add-to-list
+ 'display-buffer-alist
+ '(("\\*grid-select\\*"
+    (display-buffer-at-bottom)
+    (dedicated . t)
+    (window-height . (lambda (win)
+                       (fit-window-to-buffer
+                        win
+                        (floor (frame-height) 5))) ))))
 
-;;---------------------------------------------------------------------
+;;---------------------------------------------------------------
 ;;  Faces
-;;---------------------------------------------------------------------
+;;---------------------------------------------------------------
 
-;;---------------------------------------------------------------------
+;;---------------------------------------------------------------
 ;; The default face with height 1.4. Much larger.
 
 (defface grid-select-current-faceL
-  '((((background dark)) (:background "#999932327777"
-                          :foreground "#77EEEE"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:background "#999932327777" :foreground "#77EEEE"
+      :weight extra-bold
+      :height 1.4))
+    (t (:background "MediumAquamarine")))
   "*Face (Larger) used for cell at current position in Grid-select."
   :group 'grid-select)
 
 (defface grid-select-grid-faceL
-  '( (((class color) (min-colors 88) (background light))
+  '((((class color)
+      (min-colors 88)
+      (background light))
       :background "#ddddff"
       :height 1.4)
-     (((class color) (min-colors 88) (background dark))
+    (((class color)
+      (min-colors 88)
+      (background dark))
       :background "#222244"
       :foreground "#99BBCC"
       :height 1.4))
@@ -1422,10 +1483,9 @@ fall out when getting the list ordered by most recent."
 ;; The default face with default font size.
 
 (defface grid-select-current-face
-  '((((background dark)) (:background "#999932325555"
-                          :foreground "#77EEEE"
-                          :weight extra-bold))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:background "#999932325555" :foreground "#77EEEE" :weight extra-bold))
+    (t (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
@@ -1443,16 +1503,17 @@ fall out when getting the list ordered by most recent."
   "Face for the the empty cells in Grid-select."
   :group 'grid-select)
 
-;;---------------------------------------------------------------------
+;;---------------------------------------------------------
 ;; A set of faces for actions which need caution.
 ;; used by gs-fun-kill-buffers and persp-topics-persp-kill
 
 (defface grid-select-current-warning-face
-  '((((background dark)) (:foreground "red"
-                          :background "#555532323333"
-                          :weight extra-bold
-                          :height 1.2))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:foreground "red"
+      :background "#555532323333"
+      :weight extra-bold
+      :height 1.2))
+    (t (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
@@ -1478,16 +1539,17 @@ fall out when getting the list ordered by most recent."
 ;; larger font used by persp-topics-persp-kill
 
 (defface grid-select-current-warning-faceL
-  '((((background dark)) (:foreground "red"
-                          :background "#555532323333"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:foreground "red"
+      :background "#555532323333"
+      :weight extra-bold
+      :height 1.4))
+    (t (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
 (defface grid-select-grid-warning-faceL
-  '( (((class color) (min-colors 88) (background light))
+  '((((class color) (min-colors 88) (background light))
       :foreground "yellow"
       :weight bold
       :background "#ddddff"
@@ -1505,15 +1567,16 @@ fall out when getting the list ordered by most recent."
   "A cautionary face for the the empty cells in Grid-select."
   :group 'grid-select)
 
-;;---------------------------------------------------------------------
+;;-------------------------------------------------------------------
 ;; used by gs-fun for buffer switching
 
 (defface grid-select-current-face1
-  '((((background dark)) (:background "#264426"
-                          :foreground "goldenrod"
-                          :weight extra-bold
-                          :height 1.2))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:background "#264426"
+      :foreground "goldenrod"
+      :weight extra-bold
+      :height 1.2))
+    (t (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
@@ -1536,10 +1599,11 @@ fall out when getting the list ordered by most recent."
 ;; Same faces in the default font size.
 
 (defface grid-select-current-face1-default
-  '((((background dark)) (:background "#224422"
-                          :foreground "goldenrod"
-                          :weight extra-bold))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:background "#224422"
+      :foreground "goldenrod"
+      :weight extra-bold))
+    (t (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
@@ -1561,11 +1625,12 @@ fall out when getting the list ordered by most recent."
 ;; not used by anyone.
 
 (defface grid-select-current-face2
-  '((((background dark)) (:background "#445566"
-                          :foreground "#CCAA99"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "goldenrod")))
+  '((((background dark))
+     (:background "#445566"
+      :foreground "#CCAA99"
+      :weight extra-bold
+     :height 1.4))
+    (t (:background "goldenrod")))
   "*Face used for cell at current position in Grid-select."
   :group 'persp-topics)
 
@@ -1594,11 +1659,12 @@ fall out when getting the list ordered by most recent."
   :group 'grid-select)
 
 (defface grid-select-current-face3
-  '((((background dark)) (:background "#999932327777"
-                          :foreground "#77EEEE"
-                          :weight extra-bold
-                          :height 1.4)) ; ~ burgundy / dark magenta
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:background "#999932327777"
+      :foreground "#77EEEE"
+      :weight extra-bold
+      :height 1.4)) ; ~ burgundy / dark magenta
+    (t (:background "MediumAquamarine")))
   "*Face (Larger) used for cell at current position in Grid-select."
   :group 'grid-select)
 
@@ -1613,15 +1679,16 @@ fall out when getting the list ordered by most recent."
   "Face (Larger) used for cell values in Grid-select."
   :group 'grid-select)
 
-;;---------------------------------------------------------------------
+;;-----------------------------------------------------------------
 ;; Used by persp-switch
 
 (defface grid-select-current-face4
-  '((((background dark)) (:background "#555532325555"
-                          :foreground "MediumAquamarine"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
+  '((((background dark))
+     (:background "#555532325555"
+      :foreground "MediumAquamarine"
+      :weight extra-bold
+      :height 1.4))
+    (t (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'grid-select)
 
