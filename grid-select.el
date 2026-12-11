@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.8
+;; Version: 0.9
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
@@ -896,18 +896,28 @@ It will try come here multiple times as the recursion unwinds. So we
 have to check that we are in our buffer. A `quit-window' is not
 sufficient we need to kill the buffer before it behaves well. Either
 way terminates the recursion unwinding also."
-  (let* ((posframe (or posframe grid-select-use-posframe))
-         (posframe (if (and posframe (booleanp posframe))
-                       1 posframe)))
-    (message "terminate-grid posframe: %d logic: %s"
-             posframe (and posframe (> 1 posframe)))
-    (when (and posframe (> 1 posframe))
-      (message "Current buffer %s" (current-buffer))
-      (when (get-buffer grid-select-buffer)
-        ;; Not sure why (`quit-window' t) doesn't work as well as
-        ;; `kill-buffer'. I wanted to quit window and not kill buffer.
-        ;; But no...That was the worst behaved of all.
-        (kill-buffer grid-select-buffer))))
+
+  ;; try killing them no matter. This seems ok. I'm not sure
+  ;; why I thought I needed all this mess.
+  (when (get-buffer grid-select-buffer)
+    ;; Not sure why (`quit-window' t) doesn't work as well as
+    ;; `kill-buffer'. I wanted to quit window and not kill buffer.
+    ;; But no...That was the worst behaved of all.
+    (kill-buffer grid-select-buffer))
+
+  ;; (let* ((posframe (or posframe grid-select-use-posframe))
+  ;;        (posframe (if (and posframe (booleanp posframe))
+  ;;                      1 posframe)))
+  ;;   (message "terminate-grid posframe: %d logic: %s"
+  ;;            posframe (and posframe (> 1 posframe)))
+  ;;   (when (and posframe (> 1 posframe))
+  ;;     (message "Current buffer %s" (current-buffer))
+  ;;     (when (get-buffer grid-select-buffer)
+  ;;       ;; Not sure why (`quit-window' t) doesn't work as well as
+  ;;       ;; `kill-buffer'. I wanted to quit window and not kill buffer.
+  ;;       ;; But no...That was the worst behaved of all.
+  ;;       (kill-buffer grid-select-buffer))))
+
   choice)
 
 (cl-defun grid-select--grid-select
@@ -939,11 +949,11 @@ called or nil if there was no action."
          (current-face (or current-face grid-select-current-face))
          (empty-face   (or empty-face grid-select-empty-face))
          (column-width (or column-width grid-select-default-col-width))
-         (_ (message "posframe came in as: %d"
-                     (if posframe posframe -888)))
+         ;; (_ (message "posframe came in as: %d"
+         ;;             (if posframe posframe -888)))
          (posframe (grid-select-possibool posframe))
-         (_ (message "posframe possibool: %d"
-                     (if posframe posframe -444)))
+         ;;(_ (message "posframe possibool: %d"
+         ;;             (if posframe posframe -444)))
          ;; Normalize to -1 or 1.
          (use-posframe (cond
                         ((not (display-graphic-p)) -1)
@@ -951,7 +961,7 @@ called or nil if there was no action."
                         ((< 1 posframe) 1)
                         ((> 0 posframe) -1)
                         (t    grid-select-use-posframe)))
-         (_ (message "use-posframe: %d" use-posframe))
+         ;; (_ (message "use-posframe: %d" use-posframe))
          (auto-select (grid-select-possibool auto-select))
          ;; normalize to nil or true.
          (auto-select  (cond
@@ -979,8 +989,6 @@ called or nil if there was no action."
     (setq-local grid-select-empty-face empty-face)
     (setq-local grid-select-auto-select auto-select)
 
-    (message "doing posframe? %d logic: %s"
-             use-posframe (> use-posframe 0))
     (if (> use-posframe 0)
         (grid-select-posframe items column-width size)
       (grid-select-buffer items column-width size))

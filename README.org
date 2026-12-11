@@ -1,8 +1,24 @@
+#+TITLE: Grid Select
+
 * Grid Select
 
  Grid-select - an item selection interface, completions and more.
 
 An alternative UI to a select list, Inspired by [[https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html][Xmonad's Grid-Select]].
+
+** A note about posframe
+
+There is a bug if you turn on posframe. It's complicated. It works
+great. But after a few days something goes terribly wrong. I suspect
+The grid termination, or something related.  The problem will appear
+as hung processes. For me it happens first in =Magit=. Even a commit
+fails to come back with it's comment buffer.  It's all down hill after that.
+
+Because of this instability I recommend keeping posframe turned off for
+=Grid-select= at this time. It is set in the variable
+=grid-select-use-posframe=. Which defaults to nil.
+
+Grid-select works great in a buffer and there are no problems there.
 
 ** Easier Selection
 
@@ -404,10 +420,6 @@ Through out the development of grid-select I have been developing
 =persp-topics= and =gs-fun=.  Both projects have driven the development
 of grid-select further than I could have imagined. Both have evolved
 along side grid-select and have some very nice examples of using it.
-
-GS-fun is a sort of incubator project for grid-select and can be  found [[https://codeberg.org/ZeniesQis/gs-fun.git][here]].
-My [[https:/codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project uses grid-select also and is the primary reason
-that I wrote Grid-select in the first place.
 
 I will happily accept ideas, suggestions and contributions.
 
