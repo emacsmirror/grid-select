@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.9
+;; Version: 0.10
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 

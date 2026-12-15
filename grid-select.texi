@@ -1,27 +1,27 @@
 \input texinfo    @c -*- texinfo -*-
 @c %**start of header
 @setfilename README.info
-@settitle 
+@settitle Grid Select
 @documentencoding UTF-8
 @documentlanguage en
 @c %**end of header
 
 @dircategory Misc
 @direntry
-* (README).             .
+* (README).             Grid Select.
 @end direntry
 
 @finalout
 @titlepage
-@title 
-@author Erica Lina Qi
+@title Grid Select
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
 @end titlepage
 
 @contents
 
 @ifnottex
 @node Top
-@top 
+@top Grid Select
 @end ifnottex
 
 @menu
@@ -32,6 +32,7 @@
 
 Grid Select
 
+* A note about posframe::
 * Easier Selection::
 * Actions::
 * A spiral around the center.: A spiral around the center. 
@@ -50,6 +51,10 @@ Grid Select
 * Actions: Actions (1). 
 * Functions to use.: Functions to use. 
 * Summary::
+
+A note about posframe
+
+* long time bug::
 
 Two ways of filtering.
 
@@ -74,6 +79,7 @@ Grid-select - an item selection interface@comma{} completions and more.
 An alternative UI to a select list@comma{} Inspired by @uref{https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-GridSelect.html, Xmonad's Grid-Select}.
 
 @menu
+* A note about posframe::
 * Easier Selection::
 * Actions::
 * A spiral around the center.: A spiral around the center. 
@@ -93,6 +99,55 @@ An alternative UI to a select list@comma{} Inspired by @uref{https://xmonad.gith
 * Functions to use.: Functions to use. 
 * Summary::
 @end menu
+
+@node A note about posframe
+@section A note about posframe
+
+@strong{Update: 15-12-2026}
+
+I just ran for more than a week using @samp{Posframe}. I had changed the
+way the grid-select buffer was terminated. Simpler. So much for
+that Theory. Although I see no reason to change it back yet.
+
+It always seems to take a week or two of uptime.
+
+It still has problems. It worked great up until two days ago. It always
+starts with a hung Magit commit@comma{} or that's when I notice.
+
+I hit Ctrl-C which brings it back@comma{} I put my message in@comma{} commited@comma{} then
+the push takes extra long. It continues to get worse after that. If I
+look there are a bunch of hung processes running. I still don't know
+what is causing it. But if I run @samp{grid-select} with
+@samp{grid-select-use-posframe} set to @samp{-1} this does not happen. I had a session
+for the entire month of November like that. No issues at all.
+
+Time to study other posframe use cases@comma{} maybe rip it out and start over..
+
+@menu
+* long time bug::
+@end menu
+
+@node long time bug
+@subsection long time bug
+
+I've been searching for this a while now@comma{} It is elusive.
+
+What I know is that the grid-select buffer should not be selected.
+Things can get unpredictable otherwise. This is what the Posframe
+developer told me. As far as I can tell I never select it. I just redraw
+it using @samp{tabulated-list-print}.  search: @samp{re-render} in grid-select.el.
+
+There is a bug if you turn on posframe. It's complicated. It works
+great. But after a few days something goes terribly wrong. I suspect
+The grid termination@comma{} or something related.  The problem will appear
+as hung processes. For me it happens first in @samp{Magit}. Even a commit
+fails to come back with it's comment buffer.  It's all down hill after that.
+
+Because of this instability I recommend keeping posframe turned off for
+@samp{Grid-select} at this time. It is set in the variable
+@samp{grid-select-use-posframe}. Which defaults to nil.
+
+Grid-select works great in a buffer and there are no problems there.
 
 @node Easier Selection
 @section Easier Selection
@@ -549,10 +604,6 @@ Through out the development of grid-select I have been developing
 @samp{persp-topics} and @samp{gs-fun}.  Both projects have driven the development
 of grid-select further than I could have imagined. Both have evolved
 along side grid-select and have some very nice examples of using it.
-
-GS-fun is a sort of incubator project for grid-select and can be  found @uref{https://codeberg.org/ZeniesQis/gs-fun.git, here}.
-My @uref{https:/codeberg.org/ZeniesQis/persp-topics.git, persp-topics} project uses grid-select also and is the primary reason
-that I wrote Grid-select in the first place.
 
 I will happily accept ideas@comma{} suggestions and contributions.
 

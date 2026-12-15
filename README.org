@@ -8,6 +8,35 @@ An alternative UI to a select list, Inspired by [[https://xmonad.github.io/xmona
 
 ** A note about posframe
 
+*Update: 15-12-2026*
+
+I just ran for more than a week using =Posframe=. I had changed the
+way the grid-select buffer was terminated. Simpler. So much for
+that Theory. Although I see no reason to change it back yet.
+
+It always seems to take a week or two of uptime.
+
+It still has problems. It worked great up until two days ago. It always
+starts with a hung Magit commit, or that's when I notice.
+
+I hit Ctrl-C which brings it back, I put my message in, commited, then
+the push takes extra long. It continues to get worse after that. If I
+look there are a bunch of hung processes running. I still don't know
+what is causing it. But if I run =grid-select= with
+=grid-select-use-posframe= set to =-1= this does not happen. I had a session
+for the entire month of November like that. No issues at all.
+
+Time to study other posframe use cases, maybe rip it out and start over..
+
+*** long time bug
+
+I've been searching for this a while now, It is elusive.
+
+What I know is that the grid-select buffer should not be selected.
+Things can get unpredictable otherwise. This is what the Posframe
+developer told me. As far as I can tell I never select it. I just redraw
+it using =tabulated-list-print=.  search: =re-render= in grid-select.el.
+
 There is a bug if you turn on posframe. It's complicated. It works
 great. But after a few days something goes terribly wrong. I suspect
 The grid termination, or something related.  The problem will appear
