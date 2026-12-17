@@ -3,10 +3,10 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (f "0.21.0"))
+;; Package-Requires: ((emacs "29.1") (f "20241003.1131"))
 ;; Keywords: completion convenience
 ;; URL: https://codeberg.org/ZeniesQis/grid-select.git
-;; Version: 0.10
+;; Version: 11
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Separator: -
 
